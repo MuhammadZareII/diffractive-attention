@@ -1,0 +1,97 @@
+{
+  "experiment": "R8_mask_objective",
+  "status": "ran",
+  "falsifier": "If optimising ||D^+_mu||_F directly fails to improve min-over-tolerance 8-bit error at r = 32 relative to the best round-one family, then mask design is not the lever for writability at all, and the paper should report a tail-conditioning obstruction that mask design cannot remove.",
+  "falsifier_triggered": true,
+  "falsifier_evidence": "r=32 min-over-tolerance 8-bit: R8-optimised 0.1966 vs best round-one family 0.1272",
+  "config": {
+    "mu_operating": 1e-07,
+    "grid": 128,
+    "n_seeds": 5,
+    "steps": 250,
+    "families": [
+      "flat",
+      "trained_AoA",
+      "random",
+      "R1_optimised",
+      "R8_optimised",
+      "R8_optimised_thrpen"
+    ],
+    "throughput_penalty_lambda": 0.25,
+    "r_list": [
+      16,
+      32
+    ],
+    "device": "cuda",
+    "seed": 20260729,
+    "objective": "minimise log(||D^+_mu||_F / r), SVD-free via tr(G (G+mu I)^-2)",
+    "grid_note": "GRID=128 = X3/R6/R7 convention, NOT R1's 64; Gate C measured 237% difference in pinv_frob at r=32"
+  },
+  "results": {
+    "r32_R8_min_q8": 0.196580545330493,
+    "r32_best_round_one": 0.1272319752914144,
+    "objectives_disagree": false,
+    "mu_operating": 1e-07,
+    "pinvF_over_r_r16_R8_optimised": 34.897205032069884,
+    "min_q8_r16_R8_optimised": 0.008387074147872686,
+    "pinvF_over_r_r16_R8_optimised_thrpen": 34.958396548768086,
+    "min_q8_r16_R8_optimised_thrpen": 0.008371711552212056,
+    "pinvF_over_r_r32_R8_optimised": 115823.30774475585,
+    "min_q8_r32_R8_optimised": 0.196580545330493,
+    "pinvF_over_r_r32_R8_optimised_thrpen": 120167.64319114937,
+    "min_q8_r32_R8_optimised_thrpen": 0.18854903583767305,
+    "pinvF_over_r_r16_flat": 79506611.130015,
+    "min_q8_r16_flat": 0.8479279060158513,
+    "pinvF_over_r_r16_trained_AoA": 157.64435760773196,
+    "min_q8_r16_trained_AoA": 0.02943609840954541,
+    "pinvF_over_r_r16_random": 141.64943753700558,
+    "min_q8_r16_random": 0.006957612194072153,
+    "pinvF_over_r_r16_R1_optimised": 178.42634506964762,
+    "min_q8_r16_R1_optimised": 0.00504991319109378,
+    "pinvF_over_r_r32_flat": 391518434698.38965,
+    "min_q8_r32_flat": 0.9345449599838969,
+    "pinvF_over_r_r32_trained_AoA": 161526.91953534237,
+    "min_q8_r32_trained_AoA": 0.5453292740432232,
+    "pinvF_over_r_r32_random": 67328.79714134453,
+    "min_q8_r32_random": 0.22058052463243102,
+    "pinvF_over_r_r32_R1_optimised": 3217.587992236129,
+    "min_q8_r32_R1_optimised": 0.1272319752914144,
+    "objective_at_mu_R8_r32": 268.59,
+    "objective_at_mu_R1_r32": 504.03,
+    "objective_at_mu_R8_r16": 34.78,
+    "objective_at_mu_R1_r16": 177.75,
+    "frac_sv_below_sqrt_mu_r32_R8": 0.039,
+    "frac_sv_below_sqrt_mu_r16_R8": 0.0
+  },
+  "units": {
+    "pinv_frob_over_r": "dimensionless (rms amplification)",
+    "min_q8": "relative Frobenius",
+    "throughput_B": "fraction"
+  },
+  "runtime_s": 330.5952274799347,
+  "notes": "Effective rank and coherence are computed as DIAGNOSTICS only and are never optimised here -- that is the whole point. If the R8-optimised stack has worse effective rank than the R1-optimised stack while having better amplification, the two objectives genuinely disagree and that is the paper's design rule. The throughput-penalised arm exists because the plain objective, like R1's, can still buy amplification with optical energy; throughput_B is reported for every family either way. MECHANISM, diagnosed after the run: R8 WON decisively on the objective it was given -- ||D+_mu||_F/r at mu=1e-7 is 34.8 vs R1-optimised 177.8 at r=16 (5.1x better) and 268.6 vs 504.0 at r=32 (1.9x better) -- and it also fixed the throughput problem Finding 3 predicted (throughput_B 0.161 -> 0.876 at r=16), because the objective is scale-DEPENDENT. It lost on min-over-tolerance 8-bit error only at r=32, and the reason is a blind spot in the objective: singular values below sqrt(mu) contribute sigma^2/(sigma^2+mu)^2 -> 0, so the optimiser is free to let them collapse. At r=16 no singular value falls below sqrt(mu) (0.0%) and R8 wins everywhere; at r=32 3.9% do, and machine-precision amplification diverges to 9.99e4 against R1-optimised 3.22e3. The falsifier therefore triggered on its literal terms, but the inference it licenses -- \"mask design is not the lever for writability at all\" -- does NOT follow, and is contradicted by this programme's own data: the R1-optimised mask design reaches 0.127 against trained-AoA 0.545, a 4.3x improvement. What failed is this objective at a FIXED mu, not mask design. The fix is to anneal mu, optimise min-over-tolerance error directly, or add an explicit sigma_min floor.",
+  "git_commit": "not_a_git_repository",
+  "git_dirty": false,
+  "git_commit_paper_repo": "not_a_git_repository",
+  "engine_source_sha256": "28f8d632966e757347f208f29559d1d0147ad864eb95832bfe8bc054202cd2bb",
+  "engine_source_files_hashed": [
+    "train/physics.py"
+  ],
+  "engine_source_files_expected": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "engine_source_files_missing": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m"
+  ],
+  "python_version": "3.12.13",
+  "numpy_version": "2.0.2",
+  "platform": "Linux-6.6.122+-x86_64-with-glibc2.35",
+  "timestamp_utc": "2026-07-30T11:46:46Z"
+}

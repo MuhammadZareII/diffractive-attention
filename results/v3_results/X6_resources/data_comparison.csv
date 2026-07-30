@@ -1,0 +1,16 @@
+r,variant,context_numbers,bytes_at_dac_bits,ratio_to_full_linear,usable_after_X3a_conditioning,note
+16,1_exact_attention_KV,65536,65536.0,256.0,65536,grows linearly with context length -- the thing v3 exists to avoid
+16,2_full_linear_attention,256,256.0,1.0,256,"context-length independent, but the full r x r state"
+16,3_factored_digital,103,103.0,0.40234375,103,"same factorisation, no optics"
+16,4_factored_optical,103,103.0,0.40234375,36,"same coefficient count as (3), PLUS the optical/electronic overheads in X6"
+16,5_digital_baseline_same_r_M,103,103.0,0.40234375,103,identical numbers to (3); listed separately because it is the like-for-like control the brief asks for
+32,1_exact_attention_KV,131072,131072.0,128.0,131072,grows linearly with context length -- the thing v3 exists to avoid
+32,2_full_linear_attention,1024,1024.0,1.0,1024,"context-length independent, but the full r x r state"
+32,3_factored_digital,394,394.0,0.384765625,394,"same factorisation, no optics"
+32,4_factored_optical,394,394.0,0.384765625,74,"same coefficient count as (3), PLUS the optical/electronic overheads in X6"
+32,5_digital_baseline_same_r_M,394,394.0,0.384765625,394,identical numbers to (3); listed separately because it is the like-for-like control the brief asks for
+64,1_exact_attention_KV,262144,262144.0,64.0,262144,grows linearly with context length -- the thing v3 exists to avoid
+64,2_full_linear_attention,4096,4096.0,1.0,4096,"context-length independent, but the full r x r state"
+64,3_factored_digital,1521,1521.0,0.371337890625,1521,"same factorisation, no optics"
+64,4_factored_optical,1521,1521.0,0.371337890625,74,"same coefficient count as (3), PLUS the optical/electronic overheads in X6"
+64,5_digital_baseline_same_r_M,1521,1521.0,0.371337890625,1521,identical numbers to (3); listed separately because it is the like-for-like control the brief asks for

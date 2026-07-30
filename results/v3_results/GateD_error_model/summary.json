@@ -1,0 +1,627 @@
+{
+  "experiment": "GateD_error_model",
+  "status": "ran",
+  "falsifier": "If the calibrated model err = sqrt(residual^2 + (c*kappa_F/r)^2) shows a median absolute relative error above 25 % on ANY of the three held-out splits, or a median SIGNED relative error outside +-10 % (systematic bias), then the model is not validated out of sample. What follows is only that R12 must not use it as its objective -- NOT that mask design is ineffective, and NOT that kappa_F is the wrong diagnostic. A predictor can rank designs correctly while mis-predicting absolute error.",
+  "falsifier_triggered": true,
+  "falsifier_evidence": "worst held-out median |rel err| = 0.109 (threshold 0.25); worst |median signed rel err| = 0.109 (threshold 0.10); c(8-bit, kappa_F, per-prompt I/Q) = 3.200e-04",
+  "quantiser_conventions": {
+    "perprompt_iq": {
+      "allocation": "real and imaginary quantised separately, b bits each",
+      "scale": "per prompt",
+      "full_scale": "max|m| over that prompt's coefficients",
+      "signed": true,
+      "note": "= run_R6.py / R7 primary convention"
+    },
+    "perprompt_ap": {
+      "allocation": "amplitude and phase quantised separately, b bits each",
+      "scale": "per prompt",
+      "full_scale": "max|m| for amplitude; [-pi, pi) for phase",
+      "signed": false,
+      "note": "= X3b / R1 convention"
+    },
+    "fixedrange_iq": {
+      "allocation": "real and imaginary quantised separately, b bits each",
+      "scale": "fixed, sized to the dictionary",
+      "full_scale": "max|m| over a disjoint calibration ensemble",
+      "signed": true,
+      "note": "one hardware DAC range for all prompts, but the range is CHOSEN after seeing the dictionary. Gate D found this behaves almost exactly like per-prompt rescaling, because sizing the rail to the ensemble cancels dictionary gain just as a per-prompt gain does. It differs only to the extent that |m| varies BETWEEN prompts."
+    },
+    "fixedrange_abs": {
+      "allocation": "real and imaginary quantised separately, b bits each",
+      "scale": "fixed, independent of the dictionary",
+      "full_scale": "a hardware rail in absolute units, times ||S||",
+      "signed": true,
+      "note": "the genuinely scale-DEPENDENT case: a fixed voltage rail that was specified before the dictionary existed. A dictionary needing |m| > rail CLIPS, so ||D^+||_F becomes a hard constraint rather than a soft cost. This is the only convention under which R8's scale-dependent objective can be the right one."
+    }
+  },
+  "config": {
+    "tols": [
+      2e-13,
+      1e-06,
+      0.000122,
+      0.0003,
+      0.001,
+      0.003,
+      0.01,
+      0.03,
+      0.1
+    ],
+    "bits": [
+      8,
+      6,
+      4
+    ],
+    "conventions": [
+      "perprompt_iq",
+      "perprompt_ap",
+      "fixedrange_iq",
+      "fixedrange_abs"
+    ],
+    "predictors": [
+      "kappa_F",
+      "pinv_frob",
+      "D_frob"
+    ],
+    "families": [
+      "trained_AoA",
+      "random",
+      "R1_optimised"
+    ],
+    "r": [
+      16,
+      32
+    ],
+    "T": 64,
+    "n_prompts": 30,
+    "n_calibration": 10,
+    "n_seeds": 5,
+    "calibration_disjoint_from_evaluation": true
+  },
+  "results": {
+    "c_hat_8bit_kappaF_perprompt_iq": 0.00032002728921447346,
+    "c_round3_claimed": 0.00034,
+    "worst_heldout_median_abs_rel_err": 0.10854618722335067,
+    "worst_heldout_abs_median_signed_rel_err": 0.10854618722335067,
+    "pass_threshold_median_abs_rel_err": 0.25,
+    "pass_threshold_abs_bias": 0.1,
+    "heldout_by_split": {
+      "fit r=16 -> test r=32": {
+        "median_abs_rel_err": 0.03585089869143593,
+        "median_signed_rel_err": 9.729595457115818e-05,
+        "worst_abs_rel_err": 0.5286342961204475,
+        "log_corr": 0.9981385945010367,
+        "c": 0.00030846841642110577
+      },
+      "fit r=32 -> test r=16": {
+        "median_abs_rel_err": 0.10854618722335067,
+        "median_signed_rel_err": 0.10854618722335067,
+        "worst_abs_rel_err": 0.16592203157889382,
+        "log_corr": 0.9996667127717379,
+        "c": 0.0003399181610306994
+      },
+      "fit non-optimised -> test R1_optimised": {
+        "median_abs_rel_err": 0.06869669378117467,
+        "median_signed_rel_err": 0.06869669378117467,
+        "worst_abs_rel_err": 0.20151638142670944,
+        "log_corr": 0.9995523482480312,
+        "c": 0.0003283152254898718
+      },
+      "fit coarse tol -> test fine tol": {
+        "median_abs_rel_err": 0.08354349059820569,
+        "median_signed_rel_err": -0.0052453110600439,
+        "worst_abs_rel_err": 0.5322518631528719,
+        "log_corr": 0.9986741256615336,
+        "c": 0.00030610102913644605
+      },
+      "fit fine tol -> test coarse tol": {
+        "median_abs_rel_err": 0.03621808445984599,
+        "median_signed_rel_err": 0.018679481481264436,
+        "worst_abs_rel_err": 0.23594836469811709,
+        "log_corr": 0.9997172252073753,
+        "c": 0.00032996095264210736
+      }
+    },
+    "governing_predictor_by_convention": {
+      "perprompt_iq": {
+        "best": "kappa_F",
+        "median_abs_rel_err": {
+          "D_frob": 0.8260031269153483,
+          "kappa_F": 0.06869669378117467,
+          "pinv_frob": 0.9636809551638275
+        }
+      },
+      "perprompt_ap": {
+        "best": "kappa_F",
+        "median_abs_rel_err": {
+          "D_frob": 0.8315499630640772,
+          "kappa_F": 0.03627108533827093,
+          "pinv_frob": 0.9675225625409212
+        }
+      },
+      "fixedrange_iq": {
+        "best": "kappa_F",
+        "median_abs_rel_err": {
+          "D_frob": 0.8093897579612183,
+          "kappa_F": 0.11793101763926182,
+          "pinv_frob": 0.9692377854827419
+        }
+      },
+      "fixedrange_abs": {
+        "best": "kappa_F",
+        "median_abs_rel_err": {
+          "D_frob": 0.9218229448635153,
+          "kappa_F": 0.8584248625671813,
+          "pinv_frob": 1.6743243371819028
+        }
+      }
+    },
+    "abs_rail": 3.0,
+    "abs_rail_clip_fraction": {
+      "r16_R1_optimised": 0.6815104166666667,
+      "r16_random": 0.0,
+      "r16_trained_AoA": 0.583984375,
+      "r32_R1_optimised": 0.9992838541666667,
+      "r32_random": 0.7033528645833333,
+      "r32_trained_AoA": 0.9999674479166667
+    },
+    "abs_rail_log_mse_kappaF": 0.32064394317806805,
+    "perprompt_log_mse_kappaF": 0.0037794254853027766,
+    "absolute_rail_is_a_constraint_not_a_cost": true,
+    "absolute_rail_note": "The round-4 brief predicted that under a fixed-range DAC the scale-dependent ||m||/||S|| would govern, making R8's objective correct. Measured, that is not what happens. If the rail is SIZED TO THE DICTIONARY (fixedrange_iq) the gain cancels exactly as it does for a per-prompt gain, and kappa_F still governs. If the rail is ABSOLUTE (fixedrange_abs) the dominant failure is CLIPPING, not coarser quantisation -- so no soft predictor fits well, and the design problem becomes a hard constraint max|m| <= rail. R8's objective is therefore not the right cost under either reading; the scale-dependent quantity re-enters as a CONSTRAINT.",
+    "bit_scaling": [
+      {
+        "convention": "perprompt_iq",
+        "predictor": "kappa_F",
+        "c_8bit": 0.00032002728921447346,
+        "c_6bit": 0.001269604599439211,
+        "c_4bit": 0.00530256272465689,
+        "alpha_bits": 1.0126057363491574
+      },
+      {
+        "convention": "perprompt_iq",
+        "predictor": "pinv_frob",
+        "c_8bit": 0.0003761624384592641,
+        "c_6bit": 0.0014755443149677887,
+        "c_4bit": 0.006526299355995022,
+        "alpha_bits": 1.0292093656801375
+      },
+      {
+        "convention": "perprompt_iq",
+        "predictor": "D_frob",
+        "c_8bit": 0.4367548874354054,
+        "c_6bit": 1.6063640864953128,
+        "c_4bit": 7.4865022914396055,
+        "alpha_bits": 1.0248490233857603
+      },
+      {
+        "convention": "perprompt_ap",
+        "predictor": "kappa_F",
+        "c_8bit": 0.00024934873249062126,
+        "c_6bit": 0.0009897450365661427,
+        "c_4bit": 0.004015503420646481,
+        "alpha_bits": 1.0023360235406875
+      },
+      {
+        "convention": "perprompt_ap",
+        "predictor": "pinv_frob",
+        "c_8bit": 0.00029460751437566414,
+        "c_6bit": 0.0011410376525305874,
+        "c_4bit": 0.004881243388831503,
+        "alpha_bits": 1.012595638840167
+      },
+      {
+        "convention": "perprompt_ap",
+        "predictor": "D_frob",
+        "c_8bit": 0.3549504705547328,
+        "c_6bit": 1.3082015801079363,
+        "c_4bit": 5.504092794617204,
+        "alpha_bits": 0.9887037903574087
+      },
+      {
+        "convention": "fixedrange_iq",
+        "predictor": "kappa_F",
+        "c_8bit": 0.0003989703636418908,
+        "c_6bit": 0.0015517894542417322,
+        "c_4bit": 0.006386237643917471,
+        "alpha_bits": 1.0001531875466372
+      },
+      {
+        "convention": "fixedrange_iq",
+        "predictor": "pinv_frob",
+        "c_8bit": 0.00046340614883493014,
+        "c_6bit": 0.0018092457708436106,
+        "c_4bit": 0.007910668473827334,
+        "alpha_bits": 1.023362629851772
+      },
+      {
+        "convention": "fixedrange_iq",
+        "predictor": "D_frob",
+        "c_8bit": 0.53667910479135,
+        "c_6bit": 1.958278552131384,
+        "c_4bit": 9.466591631919956,
+        "alpha_bits": 1.035178366178268
+      },
+      {
+        "convention": "fixedrange_abs",
+        "predictor": "kappa_F",
+        "c_8bit": 0.004817713819035702,
+        "c_6bit": 0.007071579296486718,
+        "c_4bit": 0.008276799703917783,
+        "alpha_bits": 0.19518108690837896
+      },
+      {
+        "convention": "fixedrange_abs",
+        "predictor": "pinv_frob",
+        "c_8bit": 0.006296099063006561,
+        "c_6bit": 0.008714367849706228,
+        "c_4bit": 0.009982960118108052,
+        "alpha_bits": 0.16625235556941378
+      },
+      {
+        "convention": "fixedrange_abs",
+        "predictor": "D_frob",
+        "c_8bit": 7.273055747967866,
+        "c_6bit": 9.999999999999998,
+        "c_4bit": 9.999999999999998,
+        "alpha_bits": 0.11484161507216133
+      }
+    ],
+    "r_exponent": [
+      {
+        "convention": "perprompt_iq",
+        "bits": 8,
+        "predictor": "kappa_F",
+        "p": 0.8500000000000001,
+        "c_at_p": 0.0002029805246044371,
+        "log_mse": 0.0037794254853027766,
+        "c_at_p1": 0.00032002728921447346
+      },
+      {
+        "convention": "perprompt_iq",
+        "bits": 8,
+        "predictor": "pinv_frob",
+        "p": 1.2000000000000002,
+        "c_at_p": 0.0006893243496680776,
+        "log_mse": 0.7560645676210558,
+        "c_at_p1": 0.0003761624384592641
+      },
+      {
+        "convention": "perprompt_iq",
+        "bits": 8,
+        "predictor": "D_frob",
+        "p": -0.5,
+        "c_at_p": 0.004563299247406038,
+        "log_mse": 1.5411137729938755,
+        "c_at_p1": 0.4367548874354054
+      },
+      {
+        "convention": "perprompt_iq",
+        "bits": 6,
+        "predictor": "kappa_F",
+        "p": 1.0,
+        "c_at_p": 0.001269604599439211,
+        "log_mse": 0.0010275931733118682,
+        "c_at_p1": 0.001269604599439211
+      },
+      {
+        "convention": "perprompt_iq",
+        "bits": 6,
+        "predictor": "pinv_frob",
+        "p": 1.35,
+        "c_at_p": 0.004263836820907299,
+        "log_mse": 0.8092946719470724,
+        "c_at_p1": 0.0014755443149677887
+      },
+      {
+        "convention": "perprompt_iq",
+        "bits": 6,
+        "predictor": "D_frob",
+        "p": -0.5,
+        "c_at_p": 0.01702484929386302,
+        "log_mse": 1.5916130095201457,
+        "c_at_p1": 1.6063640864953128
+      },
+      {
+        "convention": "perprompt_iq",
+        "bits": 4,
+        "predictor": "kappa_F",
+        "p": 1.1500000000000001,
+        "c_at_p": 0.008436417869821695,
+        "log_mse": 0.0034119062734055644,
+        "c_at_p1": 0.00530256272465689
+      },
+      {
+        "convention": "perprompt_iq",
+        "bits": 4,
+        "predictor": "pinv_frob",
+        "p": 1.3,
+        "c_at_p": 0.016317376264182698,
+        "log_mse": 0.8851055773270126,
+        "c_at_p1": 0.006526299355995022
+      },
+      {
+        "convention": "perprompt_iq",
+        "bits": 4,
+        "predictor": "D_frob",
+        "p": -0.5,
+        "c_at_p": 0.0865773820995984,
+        "log_mse": 1.6164294931677374,
+        "c_at_p1": 7.4865022914396055
+      },
+      {
+        "convention": "perprompt_ap",
+        "bits": 8,
+        "predictor": "kappa_F",
+        "p": 1.2000000000000002,
+        "c_at_p": 0.00045686103788881603,
+        "log_mse": 0.0016505741885778607,
+        "c_at_p1": 0.00024934873249062126
+      },
+      {
+        "convention": "perprompt_ap",
+        "bits": 8,
+        "predictor": "pinv_frob",
+        "p": 1.5500000000000003,
+        "c_at_p": 0.001555228748853267,
+        "log_mse": 0.7515346612116961,
+        "c_at_p1": 0.00029460751437566414
+      },
+      {
+        "convention": "perprompt_ap",
+        "bits": 8,
+        "predictor": "D_frob",
+        "p": -0.5,
+        "c_at_p": 0.0037171010826015267,
+        "log_mse": 1.425257198000712,
+        "c_at_p1": 0.3549504705547328
+      },
+      {
+        "convention": "perprompt_ap",
+        "bits": 6,
+        "predictor": "kappa_F",
+        "p": 1.25,
+        "c_at_p": 0.002127355230239893,
+        "log_mse": 0.0020328511108620964,
+        "c_at_p1": 0.0009897450365661427
+      },
+      {
+        "convention": "perprompt_ap",
+        "bits": 6,
+        "predictor": "pinv_frob",
+        "p": 1.7000000000000002,
+        "c_at_p": 0.009528597933063557,
+        "log_mse": 0.8034699658984574,
+        "c_at_p1": 0.0011410376525305874
+      },
+      {
+        "convention": "perprompt_ap",
+        "bits": 6,
+        "predictor": "D_frob",
+        "p": -0.5,
+        "c_at_p": 0.01374214689114118,
+        "log_mse": 1.4979757544234098,
+        "c_at_p1": 1.3082015801079363
+      },
+      {
+        "convention": "perprompt_ap",
+        "bits": 4,
+        "predictor": "kappa_F",
+        "p": 1.35,
+        "c_at_p": 0.011843003630986216,
+        "log_mse": 0.005161098039562949,
+        "c_at_p1": 0.004015503420646481
+      },
+      {
+        "convention": "perprompt_ap",
+        "bits": 4,
+        "predictor": "pinv_frob",
+        "p": 1.6,
+        "c_at_p": 0.03039228132052713,
+        "log_mse": 0.8776630633842237,
+        "c_at_p1": 0.004881243388831503
+      },
+      {
+        "convention": "perprompt_ap",
+        "bits": 4,
+        "predictor": "D_frob",
+        "p": -0.5,
+        "c_at_p": 0.06292115513087564,
+        "log_mse": 1.5603826676269896,
+        "c_at_p1": 5.504092794617204
+      },
+      {
+        "convention": "fixedrange_iq",
+        "bits": 8,
+        "predictor": "kappa_F",
+        "p": 0.55,
+        "c_at_p": 0.000101448722133955,
+        "log_mse": 0.00421578378524089,
+        "c_at_p1": 0.0003989703636418908
+      },
+      {
+        "convention": "fixedrange_iq",
+        "bits": 8,
+        "predictor": "pinv_frob",
+        "p": 0.9500000000000002,
+        "c_at_p": 0.0003982280871381674,
+        "log_mse": 0.7832807335640588,
+        "c_at_p1": 0.00046340614883493014
+      },
+      {
+        "convention": "fixedrange_iq",
+        "bits": 8,
+        "predictor": "D_frob",
+        "p": -0.5,
+        "c_at_p": 0.005600006865371803,
+        "log_mse": 1.5907888446264098,
+        "c_at_p1": 0.53667910479135
+      },
+      {
+        "convention": "fixedrange_iq",
+        "bits": 6,
+        "predictor": "kappa_F",
+        "p": 0.75,
+        "c_at_p": 0.000719599428020142,
+        "log_mse": 0.0027123891264548084,
+        "c_at_p1": 0.0015517894542417322
+      },
+      {
+        "convention": "fixedrange_iq",
+        "bits": 6,
+        "predictor": "pinv_frob",
+        "p": 1.05,
+        "c_at_p": 0.002105620247235859,
+        "log_mse": 0.8436098701743218,
+        "c_at_p1": 0.0018092457708436106
+      },
+      {
+        "convention": "fixedrange_iq",
+        "bits": 6,
+        "predictor": "D_frob",
+        "p": -0.5,
+        "c_at_p": 0.020951250649211158,
+        "log_mse": 1.6415420486823507,
+        "c_at_p1": 1.958278552131384
+      },
+      {
+        "convention": "fixedrange_iq",
+        "bits": 4,
+        "predictor": "kappa_F",
+        "p": 0.9500000000000002,
+        "c_at_p": 0.00546923303609078,
+        "log_mse": 0.008575041768969253,
+        "c_at_p1": 0.006386237643917471
+      },
+      {
+        "convention": "fixedrange_iq",
+        "bits": 4,
+        "predictor": "pinv_frob",
+        "p": 1.05,
+        "c_at_p": 0.009218149867769306,
+        "log_mse": 0.9220356930010618,
+        "c_at_p1": 0.007910668473827334
+      },
+      {
+        "convention": "fixedrange_iq",
+        "bits": 4,
+        "predictor": "D_frob",
+        "p": -0.5,
+        "c_at_p": 0.10798449057610737,
+        "log_mse": 1.6392581408369837,
+        "c_at_p1": 9.466591631919956
+      },
+      {
+        "convention": "fixedrange_abs",
+        "bits": 8,
+        "predictor": "kappa_F",
+        "p": 2.5,
+        "c_at_p": 0.49281968393115627,
+        "log_mse": 0.32064394317806805,
+        "c_at_p1": 0.004817713819035702
+      },
+      {
+        "convention": "fixedrange_abs",
+        "bits": 8,
+        "predictor": "pinv_frob",
+        "p": 2.5,
+        "c_at_p": 0.6221991143318852,
+        "log_mse": 1.0471590277075007,
+        "c_at_p1": 0.006296099063006561
+      },
+      {
+        "convention": "fixedrange_abs",
+        "bits": 8,
+        "predictor": "D_frob",
+        "p": 0.20000000000000007,
+        "c_at_p": 0.6584906745678685,
+        "log_mse": 1.1850207071415402,
+        "c_at_p1": 7.273055747967866
+      },
+      {
+        "convention": "fixedrange_abs",
+        "bits": 6,
+        "predictor": "kappa_F",
+        "p": 2.5,
+        "c_at_p": 0.726398420733756,
+        "log_mse": 0.38651633957715226,
+        "c_at_p1": 0.007071579296486718
+      },
+      {
+        "convention": "fixedrange_abs",
+        "bits": 6,
+        "predictor": "pinv_frob",
+        "p": 2.5,
+        "c_at_p": 0.8542572403108095,
+        "log_mse": 1.4717314053993664,
+        "c_at_p1": 0.008714367849706228
+      },
+      {
+        "convention": "fixedrange_abs",
+        "bits": 6,
+        "predictor": "D_frob",
+        "p": -0.04999999999999999,
+        "c_at_p": 0.4985388676176493,
+        "log_mse": 0.7737912303727499,
+        "c_at_p1": 9.999999999999998
+      },
+      {
+        "convention": "fixedrange_abs",
+        "bits": 4,
+        "predictor": "kappa_F",
+        "p": 2.5,
+        "c_at_p": 0.8555619511827208,
+        "log_mse": 0.39606515355608596,
+        "c_at_p1": 0.008276799703917783
+      },
+      {
+        "convention": "fixedrange_abs",
+        "bits": 4,
+        "predictor": "pinv_frob",
+        "p": 2.5,
+        "c_at_p": 0.9650060445013099,
+        "log_mse": 1.6375665465810154,
+        "c_at_p1": 0.009982960118108052
+      },
+      {
+        "convention": "fixedrange_abs",
+        "bits": 4,
+        "predictor": "D_frob",
+        "p": -0.5,
+        "c_at_p": 0.1501444990384683,
+        "log_mse": 0.6687868102141231,
+        "c_at_p1": 9.999999999999998
+      }
+    ],
+    "r_exponent_note": "Round 3 asserted err ~ c*kappa_F/r with the exponent fixed at 1. Here it is FITTED. A value far from 1 means the 1/r was absorbing an r-dependence that does not belong to it."
+  },
+  "units": {
+    "err": "relative Frobenius",
+    "kappa_F": "dimensionless",
+    "c": "relative error per unit (kappa_F / r)"
+  },
+  "runtime_s": 102.45134401321411,
+  "notes": "The calibration prompts that size the fixed-range DAC are disjoint from the evaluation prompts, so the full-scale reference is itself out of sample. Cells where quantisation is not the dominant term (err <= residual) are excluded from the FIT but never from the TEST -- they carry no information about c, and including them would let a wrong c hide behind the residual floor.",
+  "git_commit": "49067b7c30da635f9ea01efd1f42d9db93474641",
+  "git_dirty": true,
+  "git_commit_paper_repo": "8fd2900ff214fe2c667915d5da95b69db8b2d94e",
+  "engine_source_sha256": "3838bf0b016c6211ec37a52bfcb275b8f20b77832e28f411698d9c4699a78fb9",
+  "engine_source_files_hashed": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "engine_source_files_expected": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "engine_source_files_missing": [],
+  "python_version": "3.14.3",
+  "numpy_version": "2.4.3",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "timestamp_utc": "2026-07-30T12:36:18Z"
+}

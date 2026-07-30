@@ -1,0 +1,80 @@
+{
+  "experiment": "X3_memory_block",
+  "status": "ran",
+  "config": {
+    "lambda_mm": 10.714285714285714,
+    "dx_mm": 5.3571428571428568,
+    "r_list": [
+      16,
+      32
+    ],
+    "K_per_side": 3,
+    "L_mm": 40,
+    "M_cell": 1024,
+    "embedding_grid": 128,
+    "mask_families": [
+      "trained",
+      "random",
+      "flat"
+    ],
+    "seed": 2.0260729E+7
+  },
+  "results": {
+    "rank_span_r16_trained": 256,
+    "coherence_r16_trained": 0.94088721003981879,
+    "eff_rank_r16_trained": 36.380777799951382,
+    "rank_span_r16_random": 256,
+    "coherence_r16_random": 0.68711687290738144,
+    "eff_rank_r16_random": 155.2212007290062,
+    "rank_span_r16_flat": 256,
+    "coherence_r16_flat": 0.99770855939206282,
+    "eff_rank_r16_flat": 27.19503658507778,
+    "rank_span_r32_trained": 1024,
+    "coherence_r32_trained": 0.93521626712345529,
+    "eff_rank_r32_trained": 74.3517776411711,
+    "rank_span_r32_random": 1024,
+    "coherence_r32_random": 0.625912755792254,
+    "eff_rank_r32_random": 330.65137780620165,
+    "rank_span_r32_flat": 819,
+    "coherence_r32_flat": 0.99516377865668448,
+    "eff_rank_r32_flat": 50.557978826789757,
+    "captured_r16_trained_iid_gaussian": 1,
+    "captured_r16_trained_correlated": 0.99999999999999989,
+    "captured_r16_trained_kv_coupled": 1.0000000000000002,
+    "captured_r16_random_iid_gaussian": 0.99999999999999989,
+    "captured_r16_random_correlated": 0.99999999999999978,
+    "captured_r16_random_kv_coupled": 0.99999999999999989,
+    "captured_r16_flat_iid_gaussian": 0.99999999999999989,
+    "captured_r16_flat_correlated": 0.99999999999999978,
+    "captured_r16_flat_kv_coupled": 1,
+    "captured_r32_trained_iid_gaussian": 0.99999999999999967,
+    "captured_r32_trained_correlated": 0.99999999999999967,
+    "captured_r32_trained_kv_coupled": 1.0000000000000002,
+    "captured_r32_random_iid_gaussian": 0.99999999999999989,
+    "captured_r32_random_correlated": 0.99999999999999944,
+    "captured_r32_random_kv_coupled": 1.0000000000000002,
+    "captured_r32_flat_iid_gaussian": 0.80404078422801961,
+    "captured_r32_flat_correlated": 0.80897728829922566,
+    "captured_r32_flat_kv_coupled": 0.80884547235069282
+  },
+  "units": {
+    "rank_span_Sp": "dimensionless (count)",
+    "coherence": "dimensionless (normalised inner product, 0..1)",
+    "captured_fraction": "dimensionless (variance fraction, 0..1)",
+    "rel_err": "dimensionless (relative Frobenius)"
+  },
+  "runtime_s": 279.105318,
+  "notes": "S_p = A e_p e_p^T B is rank one and fixed by the optics; m only chooses the mixture. The dictionary D has columns vec(S_p), so S(m) is LINEAR in m and the ideal-m fit is an ordinary least squares problem -- all hardware constraints in X3b are applied as projections/quantisations on top of that solution. Superpixel grouping for M < 1024 is stated explicitly in data_X3b_fidelity.csv (grouping column): M=256 is 2x2 blocks, M=64 is 4x4, M=16 is 8x8, each block driven in common. captured_fraction is variance-weighted by the X4 PCA eigenvalues; the unweighted version is also given. X3a.5 and X3b consume X4_context_rank/x4_subspace.mat, which at the time of this run contains SYNTHETIC ensembles only -- the real-activation subspace comes from the Colab notebook and requires re-running this script.",
+  "git_commit": "not_a_git_repository",
+  "engine_source_sha256": "3838bf0b016c6211ec37a52bfcb275b8f20b77832e28f411698d9c4699a78fb9",
+  "engine_source_files": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "matlab_version": "25.2.0.2998904 (R2025b)",
+  "timestamp_utc": "2026-07-29T15:51:24Z",
+  "host": "MSI"
+}

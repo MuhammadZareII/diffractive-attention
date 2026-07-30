@@ -1,0 +1,77 @@
+{
+ "experiment": "R6_closed_form_writer",
+ "status": "ran",
+ "hypothesis": "A shared additive writer g(z)=D^+ vec(phi(k)v^T) exists in closed form; R2 measured a learnability failure, not a structural one.",
+ "falsifier": "If the closed-form additive writer gives relative error comparable to R2 (0.74-0.93), the additive rule really is structurally inadequate and R2 stands.",
+ "config": {
+  "source_dictionaries": "X3_memory_block/AB_export.mat",
+  "r_list": [
+   16,
+   32
+  ],
+  "families": [
+   "trained_AoA",
+   "random"
+  ],
+  "context_lengths": [
+   4,
+   16,
+   64,
+   256
+  ],
+  "prompt_types": [
+   "gaussian",
+   "heavy_tail",
+   "repeated"
+  ],
+  "n_prompts_per_cell": 60,
+  "d_model": "4*r",
+  "feature_map": "elu1",
+  "pinv": "rank-truncated, tol=max(shape)*eps*s0",
+  "seed": 20260729
+ },
+ "results": {
+  "dict_rank_r16_trained_AoA": 256,
+  "dict_cond_r16_trained_AoA": 82.90542648257086,
+  "dict_rank_r16_random": 256,
+  "dict_cond_r16_random": 5.5058433994912015,
+  "dict_rank_r32_trained_AoA": 1024,
+  "dict_cond_r32_trained_AoA": 752415.1625294341,
+  "dict_rank_r32_random": 1024,
+  "dict_cond_r32_random": 57975.416260592225,
+  "additive_err_r16_trained_AoA_mean": 6.401356630534912e-15,
+  "additive_err_r16_trained_AoA_max": 6.854555869634648e-15,
+  "quant8_err_r16_trained_AoA_mean": 0.02975235114927857,
+  "write1pct_err_r16_trained_AoA_mean": 0.0477479414782623,
+  "coef_amp_r16_trained_AoA_mean": 156.0595981404209,
+  "additive_err_r16_random_mean": 3.250628152859589e-15,
+  "additive_err_r16_random_max": 3.330191560856041e-15,
+  "quant8_err_r16_random_mean": 0.007617080322028969,
+  "write1pct_err_r16_random_mean": 0.011448092824679972,
+  "coef_amp_r16_random_mean": 140.95646788976578,
+  "additive_err_r32_trained_AoA_mean": 8.741208882771872e-12,
+  "additive_err_r32_trained_AoA_max": 9.449282982130949e-12,
+  "quant8_err_r32_trained_AoA_mean": 92.28668399093874,
+  "write1pct_err_r32_trained_AoA_mean": 16.187436536609596,
+  "coef_amp_r32_trained_AoA_mean": 152402.58939302203,
+  "additive_err_r32_random_mean": 9.947910006634885e-13,
+  "additive_err_r32_random_max": 1.5984188457407274e-12,
+  "quant8_err_r32_random_mean": 8.941840810714409,
+  "write1pct_err_r32_random_mean": 4.437212179546115,
+  "coef_amp_r32_random_mean": 58132.594605064165
+ },
+ "units": {
+  "*_rel_err": "relative Frobenius",
+  "coef_amplification": "||m||/||S||",
+  "dict_cond": "dimensionless"
+ },
+ "runtime_s": 43.81713676452637,
+ "comparison_R2": {
+  "arm_A_r16": 0.738,
+  "arm_A_r32": 0.909,
+  "arm_C_r16": 0.762,
+  "arm_C_r32": 0.887
+ },
+ "numpy_version": "2.2.6",
+ "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35"
+}

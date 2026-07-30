@@ -1,0 +1,94 @@
+{
+  "experiment": "R2_writer_arms",
+  "status": "ran",
+  "falsifier": "If held-out relative error stays above ~0.4 even with A, B and g trained jointly on the optimised stack, additivity really is the obstruction and v3 must adopt a gated or decaying update rule.",
+  "falsifier_triggered": true,
+  "falsifier_evidence": "arm C held-out error (T=64, gaussian) = {16: 0.762, 32: 0.887} vs threshold 0.4; gated variant = {16: 0.88, 32: 0.934}",
+  "config": {
+    "r_list": [
+      16,
+      32
+    ],
+    "arms": [
+      "A_frozen_AoA",
+      "B_frozen_optimised",
+      "C_joint"
+    ],
+    "n_seeds": 5,
+    "context_lengths": [
+      4,
+      16,
+      64,
+      256
+    ],
+    "prompt_types": [
+      "gaussian",
+      "heavy_tail",
+      "repeated"
+    ],
+    "grid": 64,
+    "epochs": 30,
+    "lr": 0.003,
+    "batch_size": 256,
+    "seed": 20260729,
+    "device": "cuda",
+    "gated_tested": true
+  },
+  "results": {
+    "loglog_slope_armA_r32": -0.006810450783855926,
+    "loglog_slope_armB_r32": 0.015775500670036642,
+    "loglog_slope_armC_r32": 0.028418912464191853,
+    "heldout_r16_armA_mean": 0.737935733795166,
+    "heldout_r16_armA_ci_lo": 0.7315671978849758,
+    "heldout_r16_armA_ci_hi": 0.7443042697053561,
+    "heldout_r16_armB_mean": 0.8422835111618042,
+    "heldout_r16_armB_ci_lo": 0.8223967897207582,
+    "heldout_r16_armB_ci_hi": 0.8621702326028502,
+    "heldout_r16_armC_mean": 0.7620835661888122,
+    "heldout_r16_armC_ci_lo": 0.7401383921165894,
+    "heldout_r16_armC_ci_hi": 0.7840287402610351,
+    "gap_conditioning_r16_AtoB": -0.10434777736663825,
+    "gap_training_r16_BtoC": 0.08019994497299199,
+    "gap_total_r16_AtoC": -0.024147832393646262,
+    "heldout_r16_armC_gated_mean": 0.8801027059555053,
+    "heldout_r16_armC_gated_ci_lo": 0.8691015747512818,
+    "heldout_r16_armC_gated_ci_hi": 0.8911038371597289,
+    "heldout_r32_armA_mean": 0.9088648200035095,
+    "heldout_r32_armA_ci_lo": 0.9061298186222106,
+    "heldout_r32_armA_ci_hi": 0.9115998213848084,
+    "heldout_r32_armB_mean": 0.9201821684837341,
+    "heldout_r32_armB_ci_lo": 0.912441775443952,
+    "heldout_r32_armB_ci_hi": 0.9279225615235163,
+    "heldout_r32_armC_mean": 0.8871295571327209,
+    "heldout_r32_armC_ci_lo": 0.8822998971180218,
+    "heldout_r32_armC_ci_hi": 0.89195921714742,
+    "gap_conditioning_r32_AtoB": -0.011317348480224587,
+    "gap_training_r32_BtoC": 0.03305261135101323,
+    "gap_total_r32_AtoC": 0.02173526287078864,
+    "heldout_r32_armC_gated_mean": 0.934235155582428,
+    "heldout_r32_armC_gated_ci_lo": 0.9290247916973285,
+    "heldout_r32_armC_gated_ci_hi": 0.9394455194675274
+  },
+  "units": {
+    "heldout_rel_err": "relative Frobenius",
+    "gap_*": "difference in relative Frobenius error",
+    "loglog_slope": "d log err / d log T"
+  },
+  "runtime_s": 171.9590494632721,
+  "notes": "The A->B->C decomposition is the result: A->B is the CONDITIONING component (same training regime, better dictionary), B->C is the TRAINING-REGIME component (same dictionary quality, jointly trained). Arm C trains the masks and the writer together, rebuilding the dictionary through physics.py's ASM at every step, which is the same regime X5 succeeds in. Round 1 found the log-log slope of error vs T was ~0 (no accumulation); loglog_slope_arm* here confirms whether that survives. SYNTHETIC context states; the real-activation version of arm C is in R3.",
+  "git_commit": "not_a_git_repository",
+  "git_dirty": false,
+  "git_commit_paper_repo": "not_a_git_repository",
+  "engine_source_sha256": "28f8d632966e757347f208f29559d1d0147ad864eb95832bfe8bc054202cd2bb",
+  "engine_source_files": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "python_version": "3.12.13",
+  "numpy_version": "2.0.2",
+  "platform": "Linux-6.6.122+-x86_64-with-glibc2.35",
+  "timestamp_utc": "2026-07-29T21:23:28Z"
+}

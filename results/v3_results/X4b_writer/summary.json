@@ -1,0 +1,67 @@
+{
+  "experiment": "X4b_writer",
+  "status": "ran_synthetic_only",
+  "config": {
+    "r_list": [
+      16,
+      32
+    ],
+    "context_lengths": [
+      4,
+      16,
+      64,
+      256
+    ],
+    "head_groups": [
+      0
+    ],
+    "prompt_types": [
+      "gaussian",
+      "heavy_tail",
+      "repeated"
+    ],
+    "n_train": 1500,
+    "n_test": 750,
+    "d_model": "4 * r",
+    "writers": [
+      "linear",
+      "mlp(2x256,GELU)"
+    ],
+    "epochs": 25,
+    "lr": 0.003,
+    "seed": 20260729
+  },
+  "results": {
+    "loglog_slope_err_vs_T_linear_r16": -0.024113011824341495,
+    "loglog_slope_err_vs_T_mlp_r16": 0.020556994653623963,
+    "loglog_slope_err_vs_T_linear_r32": -0.00717017425909486,
+    "loglog_slope_err_vs_T_mlp_r32": -0.003576064299471548,
+    "heldout_err_T64_linear_r16_mean": 0.8939048647880554,
+    "heldout_err_T64_linear_r16_worst": 0.9507012367248535,
+    "heldout_err_T64_mlp_r16_mean": 0.735933264096578,
+    "heldout_err_T64_mlp_r16_worst": 0.8382658958435059,
+    "heldout_err_T64_linear_r32_mean": 0.9487479130427042,
+    "heldout_err_T64_linear_r32_worst": 0.9787734150886536,
+    "heldout_err_T64_mlp_r32_mean": 0.8995471795399984,
+    "heldout_err_T64_mlp_r32_worst": 0.9465909004211426
+  },
+  "units": {
+    "heldout_rel_err": "dimensionless (relative Frobenius)",
+    "loglog_slope_err_vs_T": "dimensionless (d log err / d log T)"
+  },
+  "runtime_s": 586.5739130973816,
+  "notes": "All reconstruction goes through the PHYSICAL dictionary D from X3 (AB_export.mat), so 'writable' means writable by the actual optics. The linear writer is structurally incapable of the task -- a sum of linear per-token terms cannot represent a target that is quadratic in each token -- so its error is a floor and the linear/MLP gap is the informative quantity, not the linear number itself. loglog_slope_err_vs_T > 0 would mean the additive rule accumulates error with context length and the architecture needs a decay or gating term. head_group here is a stand-in (independent W_k/W_v draws); real per-layer and per-head-group results come from colab_X4_X4b_real_activations.ipynb.",
+  "git_commit": "not_a_git_repository",
+  "engine_source_sha256": "3838bf0b016c6211ec37a52bfcb275b8f20b77832e28f411698d9c4699a78fb9",
+  "engine_source_files": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "python_version": "3.14.3",
+  "numpy_version": "2.4.3",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "timestamp_utc": "2026-07-29T15:51:24Z"
+}

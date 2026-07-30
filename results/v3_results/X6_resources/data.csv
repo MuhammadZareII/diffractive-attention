@@ -1,0 +1,4 @@
+r,M_used,M_from_X4_M90,M_wellconditioned_X3a,state_numbers,state_bytes,physical_cells_after_IQ,write_bandwidth_bits_per_s,full_prompt_write_latency_s,one_token_update_latency_s,write_energy_per_token_J,fixed_mask_elements,aperture_area_mm2,propagation_distance_mm,optical_volume_cm3,insertion_loss_dB,dac_channels,adc_channels,dac_bits,adc_bits,detector_count,oeo_per_token_per_block,oeo_per_token_total_model,n_blocks,eo_energy_per_token_J,calibration_coeffs_per_comb_line,predistortion_noise_cost_dB
+16,103,103,36,206,206.0,206,82400,40.96,0.02,2.06e-09,6144,29388.2449,240.0,7053.178776000001,3.0,222,16,8,8,16,2,28,14,2.8e-09,256,1.66
+32,394,394,74,788,788.0,788,315200,40.96,0.02,7.88e-09,6144,29388.2449,240.0,7053.178776000001,3.0,820,32,8,8,32,2,28,14,2.8e-09,1024,1.66
+64,1024,1521,74,2048,2048.0,2048,819200,40.96,0.02,2.048e-08,6144,29388.2449,240.0,7053.178776000001,3.0,2112,64,8,8,64,2,28,14,2.8e-09,4096,1.66

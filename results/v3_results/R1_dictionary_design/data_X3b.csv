@@ -1,0 +1,73 @@
+experiment,r,family,seed,constraint,param,rel_err,coef_amplification,grouping,M_addressable
+R1_X3b,16,trained_AoA,0,ideal_complex,,6.15121871305746e-06,159.3114776611328,none,1024
+R1_X3b,16,trained_AoA,0,phase_only,,0.6590648889541626,,none,1024
+R1_X3b,16,trained_AoA,0,amplitude_only,,0.8809659481048584,,none,1024
+R1_X3b,16,trained_AoA,0,bits,4.0,0.4774727523326874,,none,1024
+R1_X3b,16,trained_AoA,0,bits,6.0,0.11593562364578247,,none,1024
+R1_X3b,16,trained_AoA,0,bits,8.0,0.029197081923484802,,none,1024
+R1_X3b,16,trained_AoA,0,write_error,0.01,0.035117657389491796,,none,1024
+R1_X3b,16,trained_AoA,0,write_error,0.05,0.17697476036846638,,none,1024
+R1_X3b,16,trained_AoA,0,cell_count,1024.0,6.15121871305746e-06,,1x1 blocks driven in common,1024
+R1_X3b,16,trained_AoA,0,cell_count,256.0,0.07567685097455978,,2x2 blocks driven in common,256
+R1_X3b,16,trained_AoA,0,cell_count,64.0,0.8634915351867676,,4x4 blocks driven in common,64
+R1_X3b,16,trained_AoA,0,cell_count,16.0,0.9615338444709778,,8x8 blocks driven in common,16
+R1_X3b,16,random,4,ideal_complex,,4.007711140729953e-06,139.2626953125,none,1024
+R1_X3b,16,random,4,phase_only,,0.7725954055786133,,none,1024
+R1_X3b,16,random,4,amplitude_only,,0.9284731149673462,,none,1024
+R1_X3b,16,random,4,bits,4.0,0.11244858801364899,,none,1024
+R1_X3b,16,random,4,bits,6.0,0.02629806287586689,,none,1024
+R1_X3b,16,random,4,bits,8.0,0.006649481598287821,,none,1024
+R1_X3b,16,random,4,write_error,0.01,0.007953583030030131,,none,1024
+R1_X3b,16,random,4,write_error,0.05,0.03959923889487982,,none,1024
+R1_X3b,16,random,4,cell_count,1024.0,4.007711140729953e-06,,1x1 blocks driven in common,1024
+R1_X3b,16,random,4,cell_count,256.0,5.2934090490452945e-05,,2x2 blocks driven in common,256
+R1_X3b,16,random,4,cell_count,64.0,0.8604583144187927,,4x4 blocks driven in common,64
+R1_X3b,16,random,4,cell_count,16.0,0.9689851999282837,,8x8 blocks driven in common,16
+R1_X3b,16,optimised,-1,ideal_complex,,4.074606295034755e-06,176.3204345703125,none,1024
+R1_X3b,16,optimised,-1,phase_only,,0.8364603519439697,,none,1024
+R1_X3b,16,optimised,-1,amplitude_only,,0.9491966962814331,,none,1024
+R1_X3b,16,optimised,-1,bits,4.0,0.08145163953304291,,none,1024
+R1_X3b,16,optimised,-1,bits,6.0,0.019260182976722717,,none,1024
+R1_X3b,16,optimised,-1,bits,8.0,0.004796645604074001,,none,1024
+R1_X3b,16,optimised,-1,write_error,0.01,0.0054744340013712645,,none,1024
+R1_X3b,16,optimised,-1,write_error,0.05,0.027302904753014445,,none,1024
+R1_X3b,16,optimised,-1,cell_count,1024.0,4.074606295034755e-06,,1x1 blocks driven in common,1024
+R1_X3b,16,optimised,-1,cell_count,256.0,7.160370296332985e-05,,2x2 blocks driven in common,256
+R1_X3b,16,optimised,-1,cell_count,64.0,0.8634288311004639,,4x4 blocks driven in common,64
+R1_X3b,16,optimised,-1,cell_count,16.0,0.9621713161468506,,8x8 blocks driven in common,16
+R1_X3b,32,trained_AoA,0,ideal_complex,,0.18731224536895752,6023.3642578125,none,1024
+R1_X3b,32,trained_AoA,0,phase_only,,0.8423084020614624,,none,1024
+R1_X3b,32,trained_AoA,0,amplitude_only,,0.93131422996521,,none,1024
+R1_X3b,32,trained_AoA,0,bits,4.0,16.03785514831543,,none,1024
+R1_X3b,32,trained_AoA,0,bits,6.0,4.851830959320068,,none,1024
+R1_X3b,32,trained_AoA,0,bits,8.0,1.1894923448562622,,none,1024
+R1_X3b,32,trained_AoA,0,write_error,0.01,0.6884158179163933,,none,1024
+R1_X3b,32,trained_AoA,0,write_error,0.05,3.30412358045578,,none,1024
+R1_X3b,32,trained_AoA,0,cell_count,1024.0,0.18731224536895752,,1x1 blocks driven in common,1024
+R1_X3b,32,trained_AoA,0,cell_count,256.0,0.8662149310112,,2x2 blocks driven in common,256
+R1_X3b,32,trained_AoA,0,cell_count,64.0,0.965738832950592,,4x4 blocks driven in common,64
+R1_X3b,32,trained_AoA,0,cell_count,16.0,0.9912653565406799,,8x8 blocks driven in common,16
+R1_X3b,32,random,4,ideal_complex,,0.02939259447157383,5668.89453125,none,1024
+R1_X3b,32,random,4,phase_only,,0.8203405737876892,,none,1024
+R1_X3b,32,random,4,amplitude_only,,0.9474098682403564,,none,1024
+R1_X3b,32,random,4,bits,4.0,11.02064323425293,,none,1024
+R1_X3b,32,random,4,bits,6.0,2.4379196166992188,,none,1024
+R1_X3b,32,random,4,bits,8.0,0.6056557893753052,,none,1024
+R1_X3b,32,random,4,write_error,0.01,0.2911658100783825,,none,1024
+R1_X3b,32,random,4,write_error,0.05,1.4479214251041412,,none,1024
+R1_X3b,32,random,4,cell_count,1024.0,0.02939259447157383,,1x1 blocks driven in common,1024
+R1_X3b,32,random,4,cell_count,256.0,0.8634955883026123,,2x2 blocks driven in common,256
+R1_X3b,32,random,4,cell_count,64.0,0.9677935838699341,,4x4 blocks driven in common,64
+R1_X3b,32,random,4,cell_count,16.0,0.9929212331771851,,8x8 blocks driven in common,16
+R1_X3b,32,optimised,-1,ideal_complex,,0.00021980087331030518,8944.7861328125,none,1024
+R1_X3b,32,optimised,-1,phase_only,,0.8586786985397339,,none,1024
+R1_X3b,32,optimised,-1,amplitude_only,,0.9585667252540588,,none,1024
+R1_X3b,32,optimised,-1,bits,4.0,9.144886016845703,,none,1024
+R1_X3b,32,optimised,-1,bits,6.0,2.1668052673339844,,none,1024
+R1_X3b,32,optimised,-1,bits,8.0,0.5315006971359253,,none,1024
+R1_X3b,32,optimised,-1,write_error,0.01,0.5097660645842552,,none,1024
+R1_X3b,32,optimised,-1,write_error,0.05,2.5494695007801056,,none,1024
+R1_X3b,32,optimised,-1,cell_count,1024.0,0.00021980087331030518,,1x1 blocks driven in common,1024
+R1_X3b,32,optimised,-1,cell_count,256.0,0.8655344247817993,,2x2 blocks driven in common,256
+R1_X3b,32,optimised,-1,cell_count,64.0,0.9689927101135254,,4x4 blocks driven in common,64
+R1_X3b,32,optimised,-1,cell_count,16.0,0.9925456047058105,,8x8 blocks driven in common,16

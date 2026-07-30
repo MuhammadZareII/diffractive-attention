@@ -1,0 +1,55 @@
+{
+  "experiment": "R10_throughput_audit",
+  "status": "ran",
+  "falsifier": "(reporting only -- no hypothesis under test)",
+  "falsifier_triggered": null,
+  "config": {
+    "source": "R7_regularised_writer/data_dictionaries.csv",
+    "definition_B": "||B||_F^2 / r",
+    "definition_A": "||A||_F^2 / M_cell"
+  },
+  "results": {
+    "throughput_B_r16_trained_AoA": 0.7552148718532568,
+    "throughput_B_r16_random": 0.2166921113949236,
+    "throughput_B_r16_optimised": 0.1606690837626597,
+    "throughput_B_r32_trained_AoA": 0.7409803281088789,
+    "throughput_B_r32_random": 0.2118959446203384,
+    "throughput_B_r32_optimised": 0.1602432596631149,
+    "throughput_A_r16_trained_AoA": 0.0139989515292256,
+    "throughput_A_r16_random": 0.005920702263957,
+    "throughput_A_r16_optimised": 0.0040227776075207,
+    "throughput_A_r32_trained_AoA": 0.0262290902099122,
+    "throughput_A_r32_random": 0.0112184409869093,
+    "throughput_A_r32_optimised": 0.0071723748820474,
+    "throughput_B_spread": 4.712927541794718
+  },
+  "units": {
+    "throughput_B": "fraction of launched modal energy reaching the plane",
+    "throughput_A": "mean per-cell energy reaching the readout modes"
+  },
+  "runtime_s": 0.0,
+  "notes": "WHAT THIS IMPLIES: main_v3.tex section 3 assumption 1 states that insertion loss is not modelled and therefore not reported, and R1's objective (effective rank, mutual coherence) is scale-invariant. Those two facts together mean the optimiser could improve coherence by discarding optical energy at zero cost in its own objective, and the numbers here show it did: at r = 16 coherence improves 2.4x while throughput_B falls 4.7x. WHAT THIS DOES NOT IMPLY: nothing here is a loss model, an SNR budget or an energy figure, and none is added in this round -- that is a scoping decision for the author. The table states what was measured; whether a 4.7x throughput reduction is affordable depends on a link budget this programme has not built.",
+  "git_commit": "e2269146df4891e067ba9775dba85a989d8434cc",
+  "git_dirty": true,
+  "git_commit_paper_repo": "c5a45fd5be22aadb9505a908ba386499db73836f",
+  "engine_source_sha256": "3838bf0b016c6211ec37a52bfcb275b8f20b77832e28f411698d9c4699a78fb9",
+  "engine_source_files_hashed": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "engine_source_files_expected": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "engine_source_files_missing": [],
+  "python_version": "3.14.3",
+  "numpy_version": "2.4.3",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "timestamp_utc": "2026-07-30T11:22:39Z"
+}

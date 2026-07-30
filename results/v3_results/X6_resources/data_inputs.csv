@@ -1,0 +1,21 @@
+input,value,unit,basis
+lambda_mm,10.714285714285714,mm,STANDARDS.md §1
+dx_mm,5.357142857142857,mm,STANDARDS.md §1
+N_ap,32.0,elements/side,STANDARDS.md §2
+M_cell,1024.0,cells,STANDARDS.md §2 (32x32)
+aperture_mm,171.43,mm,STANDARDS.md §2
+L_mm,40.0,mm,STANDARDS.md §4
+K_side,3.0,layers,STANDARDS.md §4 / X3 config
+usable_modes_z120,239.0,modes,"measured_X1 (eps=0.05, z=100mm row)"
+dict_eff_rank_r32_trained,74.4,directions,measured_X3a
+dict_eff_rank_r32_random,330.7,directions,measured_X3a
+coef_amplification_r32,142800.0,dimensionless,measured_X3b (||m||/||S||)
+predistort_noise_dB_3pct,1.66,dB,"measured_X2 (K=5 trained, path_delay)"
+decode_tokens_per_s,50.0,tokens/s,assumption: typical interactive LLM decode rate
+prefill_tokens,2048.0,tokens,assumption: representative prompt length
+n_blocks,14.0,blocks,assumption: midpoint of the 12-16 block model in the brief
+dac_bits,8.0,bits,assumption: X3b shows 8 bits is already marginal; see X6 notes
+adc_bits,8.0,bits,assumption: matched to the DAC
+cell_write_energy_pJ,10.0,pJ/cell/update,"assumption: order-of-magnitude for a varactor-tuned mmWave metasurface cell; NOT measured, and the dominant uncertainty in the write-energy row"
+eo_conv_energy_pJ,100.0,pJ/conversion,assumption: order-of-magnitude per E/O or O/E conversion at these rates; NOT measured
+insertion_loss_per_layer_dB,0.5,dB/layer,"assumption: lossless in simulation (PHYSICS_IDEALIZATIONS.md §2 -- masks are |t|=1); a real tunable cell always has loss, so this is a placeholder flagged as unmeasured"

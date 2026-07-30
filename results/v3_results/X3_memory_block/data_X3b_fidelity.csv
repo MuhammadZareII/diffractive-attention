@@ -1,0 +1,25 @@
+experiment,r,constraint,param,rel_err,grouping,M_addressable,n_targets,coef_amplification,dictionary_cond
+X3b,16,ideal_complex,NaN,2.89734716437873e-14,none,1024,32,1249.95931452561,82.9054264825708
+X3b,16,phase_only,NaN,0.675274965098049,none,1024,32,NaN,NaN
+X3b,16,amplitude_only,NaN,0.885652150066985,none,1024,32,NaN,NaN
+X3b,16,bits,4,5.63490045235202,none,1024,32,NaN,NaN
+X3b,16,bits,6,1.30445425579456,none,1024,32,NaN,NaN
+X3b,16,bits,8,0.330444686198842,none,1024,32,NaN,NaN
+X3b,16,write_error,0.01,0.370828152771098,none,1024,32,NaN,NaN
+X3b,16,write_error,0.05,1.8513732826112,none,1024,32,NaN,NaN
+X3b,16,cell_count,1024,2.89734716437873e-14,1x1 blocks driven in common,1024,32,NaN,NaN
+X3b,16,cell_count,256,6.73108992345724e-13,2x2 blocks driven in common,256,32,NaN,NaN
+X3b,16,cell_count,64,0.863533532192971,4x4 blocks driven in common,64,32,NaN,NaN
+X3b,16,cell_count,16,0.958670409605184,8x8 blocks driven in common,16,32,NaN,NaN
+X3b,32,ideal_complex,NaN,1.80840228124966e-11,none,1024,32,142758.62784617,752415.162535491
+X3b,32,phase_only,NaN,0.841937126962712,none,1024,32,NaN,NaN
+X3b,32,amplitude_only,NaN,0.930556263401504,none,1024,32,NaN,NaN
+X3b,32,bits,4,349.65175259644,none,1024,32,NaN,NaN
+X3b,32,bits,6,155.656179103586,none,1024,32,NaN,NaN
+X3b,32,bits,8,53.0763921793189,none,1024,32,NaN,NaN
+X3b,32,write_error,0.01,10.7073604205415,none,1024,32,NaN,NaN
+X3b,32,write_error,0.05,53.9976251255389,none,1024,32,NaN,NaN
+X3b,32,cell_count,1024,1.80840228124966e-11,1x1 blocks driven in common,1024,32,NaN,NaN
+X3b,32,cell_count,256,0.863446514690307,2x2 blocks driven in common,256,32,NaN,NaN
+X3b,32,cell_count,64,0.965397875100456,4x4 blocks driven in common,64,32,NaN,NaN
+X3b,32,cell_count,16,0.991147856969263,8x8 blocks driven in common,16,32,NaN,NaN

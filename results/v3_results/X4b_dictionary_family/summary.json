@@ -1,0 +1,54 @@
+{
+  "experiment": "X4b_dictionary_family",
+  "status": "ran_synthetic_only",
+  "config": {
+    "r_list": [
+      16,
+      32
+    ],
+    "families": [
+      "trained",
+      "random"
+    ],
+    "context_lengths": [
+      4,
+      16,
+      64,
+      256
+    ],
+    "prompt_type": "gaussian",
+    "n_train": 1500,
+    "n_test": 750,
+    "epochs": 25,
+    "seed": 20260729
+  },
+  "results": {
+    "heldout_mlp_r16_trained_mean": 0.651517853140831,
+    "dict_eff_rank_r16_trained": 36.38077779995136,
+    "heldout_mlp_r16_random_mean": 0.61821348965168,
+    "dict_eff_rank_r16_random": 155.22120072900628,
+    "heldout_mlp_r32_trained_mean": 0.8655941337347031,
+    "dict_eff_rank_r32_trained": 74.35177764117108,
+    "heldout_mlp_r32_random_mean": 0.795455127954483,
+    "dict_eff_rank_r32_random": 330.65137780620165
+  },
+  "units": {
+    "heldout_rel_err": "relative Frobenius",
+    "dict_eff_rank": "dimensionless (participation ratio)"
+  },
+  "runtime_s": 353.15940165519714,
+  "notes": "Addendum to X4b, written to the X4b directory as data_dictionary_family.csv. Separates 'the additive rule cannot produce the state' from 'this particular A/B stack is too ill-conditioned to hit it'. If the random dictionary is much better, the trained AoA stack is simply the wrong choice for A and B and the fabrication section should specify a stack optimised for dictionary conditioning instead -- which no experiment in the brief asks for, and which would be the single highest-value follow-up. CORRECTION APPLIED after the run: dictionary_eff_rank was first computed as a participation ratio of SINGULAR values; it is now the participation ratio of the EIGENvalues (sv^2), matching run_X3_memory_block.m's effective_rank so the two reported 'dictionary effective rank' figures refer to the same quantity. ARTEFACT NOTE: this is an ADDENDUM to X4b. Its tidy data and figure are written into the X4b_writer/ directory as data_dictionary_family.csv and fig_dictionary_family.* so they sit beside the experiment they qualify; this directory holds only the summary and a copy of the table. No raw.mat -- there are no arrays beyond the table.",
+  "git_commit": "not_a_git_repository",
+  "engine_source_sha256": "3838bf0b016c6211ec37a52bfcb275b8f20b77832e28f411698d9c4699a78fb9",
+  "engine_source_files": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "python_version": "3.14.3",
+  "numpy_version": "2.4.3",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "timestamp_utc": "2026-07-29T16:08:53Z"
+}

@@ -1,0 +1,107 @@
+{
+  "experiment": "X1_mode_basis",
+  "status": "ran",
+  "config": {
+    "lambda_mm": 10.714285714285714,
+    "dx_mm": 5.3571428571428568,
+    "N_ap": 32,
+    "M_cell": 1024,
+    "aperture_mm": 171.42857142857142,
+    "embedding_grid": 256,
+    "z_list_mm": [
+      50,
+      100,
+      171.4,
+      250,
+      400,
+      800
+    ],
+    "epsilon_list": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "seed": 2.0260729E+7
+  },
+  "results": {
+    "usable_modes_eps01": [
+      368,
+      215,
+      109,
+      53,
+      16,
+      1
+    ],
+    "usable_modes_eps05": [
+      400,
+      239,
+      123,
+      63,
+      25,
+      4
+    ],
+    "usable_modes_eps10": [
+      418,
+      252,
+      132,
+      72,
+      25,
+      4
+    ],
+    "participation_ratio": [
+      500.51227358529621,
+      313.39132374080248,
+      175.86945554691604,
+      104.63580110735546,
+      49.9700868018847,
+      16.720862645589637
+    ],
+    "lambda_max": [
+      1.000000000000002,
+      1.0000000000000016,
+      1,
+      0.99999999999977451,
+      0.999999973056238,
+      0.99934644355463276
+    ],
+    "z_list_mm": [
+      50,
+      100,
+      171.4,
+      250,
+      400,
+      800
+    ],
+    "N_F_half": [
+      13.714285714285714,
+      6.8571428571428568,
+      4.0006667777962992,
+      2.7428571428571429,
+      1.7142857142857142,
+      0.8571428571428571
+    ]
+  },
+  "units": {
+    "usable_modes_eps01": "dimensionless (count)",
+    "usable_modes_eps05": "dimensionless (count)",
+    "usable_modes_eps10": "dimensionless (count)",
+    "participation_ratio": "dimensionless (effective rank)",
+    "lambda_max": "dimensionless (power throughput, <=1)",
+    "z_list_mm": "mm",
+    "N_F_half": "dimensionless"
+  },
+  "runtime_s": 108.913862,
+  "notes": "T = crop_32x32 . asm_propagate(z) . embed_256x256. Eigenvalues of T^dag T are per-mode power throughput in [0,1]. N_F_half uses a = half-aperture = 85.71 mm; N_F_full = D^2/(lambda z) is the convention used by train/physics.py::aperture_analysis and is reported in data.csv for cross-check. The 1-D heuristic 2*N_F and its naive square are plotted as separate labelled series and are NOT claimed to give the 2-D count. Full per-mode spectra are in data_spectra.csv; the orthonormal mode basis is in mode_basis.mat (consumed by X2 and X3).",
+  "git_commit": "not_a_git_repository",
+  "engine_source_sha256": "3838bf0b016c6211ec37a52bfcb275b8f20b77832e28f411698d9c4699a78fb9",
+  "engine_source_files": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "matlab_version": "25.2.0.2998904 (R2025b)",
+  "timestamp_utc": "2026-07-29T13:18:52Z",
+  "host": "MSI"
+}

@@ -1,0 +1,17 @@
+experiment,model,r,M,bits,write_err,grouping,accuracy,paired_joint_accuracy,n_paired,steps
+X5,none,16,0,,0.0,n/a,0.130859375,0.0,3580,1500
+X5,full,16,0,,0.0,n/a,0.9296875,0.8815642595291138,3580,1500
+X5,optical,16,16,,0.0,8x8 blocks driven in common,0.8486328125,0.7567039132118225,3580,1500
+X5,digital,16,16,,0.0,8x8 blocks driven in common,0.997802734375,0.9963687062263489,3580,1500
+X5,optical,16,64,,0.0,4x4 blocks driven in common,0.998291015625,0.9969273805618286,3580,1500
+X5,digital,16,64,,0.0,4x4 blocks driven in common,1.0,1.0,3580,1500
+X5,optical,16,256,,0.0,2x2 blocks driven in common,1.0,1.0,3580,1500
+X5,digital,16,256,,0.0,2x2 blocks driven in common,1.0,1.0,3580,1500
+X5,optical,16,1024,,0.0,1x1 blocks driven in common,1.0,1.0,3580,1500
+X5,digital,16,1024,,0.0,1x1 blocks driven in common,1.0,1.0,3580,1500
+X5,optical,16,64,4.0,0.0,4x4 blocks driven in common,0.802978515625,0.7047486305236816,3580,1500
+X5,optical,16,64,6.0,0.0,4x4 blocks driven in common,0.991943359375,0.9840782284736633,3580,1500
+X5,optical,16,64,8.0,0.0,4x4 blocks driven in common,0.99755859375,0.9972066879272461,3580,1500
+X5,optical,16,64,,0.01,4x4 blocks driven in common,0.9990234375,0.9958100318908691,3580,1500
+X5,optical,16,64,,0.05,4x4 blocks driven in common,0.998779296875,0.9958100318908691,3580,1500
+X5,optical_phase_only,16,64,,0.0,4x4 blocks driven in common,0.80517578125,0.6720670461654663,3580,1500

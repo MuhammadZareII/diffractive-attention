@@ -1,0 +1,109 @@
+{
+  "experiment": "R11_end_to_end_r32",
+  "status": "ran",
+  "falsifier": "If physics-in-the-loop training at r = 32 with 8-bit straight-through quantisation fails to reach accuracy comparable to r = 16, then amplification binds the architecture and not merely the compilation, and R7's regularisation result does not generalise to the end-to-end setting.",
+  "falsifier_triggered": false,
+  "falsifier_evidence": "best r=32 optical 8-bit = 0.9990 [0.9990, 0.9990] (optimised, M=64) vs r=16 M=64 8-bit 0.9979 [0.9952, 0.9991]; CIs overlap",
+  "config": {
+    "r_list": [
+      16,
+      32
+    ],
+    "M_list": [
+      64,
+      256,
+      1024
+    ],
+    "bits": [
+      8,
+      6,
+      null
+    ],
+    "n_seeds": 5,
+    "steps": 1500,
+    "families": [
+      "trained_AoA",
+      "optimised"
+    ],
+    "device": "cuda",
+    "seed": 20260729,
+    "bit_convention": "amplitude and phase separately, STE (x5_assoc_recall.apply_plane_constraints); R7's headline uses the I/Q convention"
+  },
+  "results": {
+    "r16_M64_8bit": 0.9979172822317088,
+    "r32_best_8bit": 0.9989999999999999,
+    "r32_best_family": "optimised",
+    "r32_best_M": 64,
+    "comparable_to_r16": true,
+    "acc_r16_trained_AoA_digital_M64_8bit": 0.9989999999999999,
+    "acc_r16_trained_AoA_digital_M256_8bit": 0.9989999999999999,
+    "acc_r16_trained_AoA_digital_M1024_8bit": 0.9989999999999999,
+    "acc_r16_trained_AoA_optical_M64_6bit": 0.9964851373534702,
+    "acc_r16_trained_AoA_optical_M64_8bit": 0.9979172822317088,
+    "acc_r16_trained_AoA_optical_M64_nonebit": 0.9982327930437828,
+    "acc_r16_trained_AoA_optical_M256_6bit": 0.9989999999999999,
+    "acc_r16_trained_AoA_optical_M256_8bit": 0.9989999999999999,
+    "acc_r16_trained_AoA_optical_M256_nonebit": 0.9989999999999999,
+    "acc_r16_trained_AoA_optical_M1024_6bit": 0.9989999999999999,
+    "acc_r16_trained_AoA_optical_M1024_8bit": 0.9989999999999999,
+    "acc_r16_trained_AoA_optical_M1024_nonebit": 0.9989999999999999,
+    "acc_r32_optimised_digital_M64_8bit": 0.9989999999999999,
+    "acc_r32_optimised_digital_M256_8bit": 0.9989999999999999,
+    "acc_r32_optimised_digital_M1024_8bit": 0.9989999999999999,
+    "acc_r32_optimised_optical_M64_6bit": 0.9989999999999999,
+    "acc_r32_optimised_optical_M64_8bit": 0.9989999999999999,
+    "acc_r32_optimised_optical_M64_nonebit": 0.9989999999999999,
+    "acc_r32_optimised_optical_M256_6bit": 0.9989999999999999,
+    "acc_r32_optimised_optical_M256_8bit": 0.9989999999999999,
+    "acc_r32_optimised_optical_M256_nonebit": 0.9989999999999999,
+    "acc_r32_optimised_optical_M1024_6bit": 0.9989999999999999,
+    "acc_r32_optimised_optical_M1024_8bit": 0.9989999999999999,
+    "acc_r32_optimised_optical_M1024_nonebit": 0.9989999999999999,
+    "acc_r32_trained_AoA_digital_M64_8bit": 0.9989999999999999,
+    "acc_r32_trained_AoA_digital_M256_8bit": 0.9989999999999999,
+    "acc_r32_trained_AoA_digital_M1024_8bit": 0.9989999999999999,
+    "acc_r32_trained_AoA_optical_M64_6bit": 0.998886833612884,
+    "acc_r32_trained_AoA_optical_M64_8bit": 0.9989999999999999,
+    "acc_r32_trained_AoA_optical_M64_nonebit": 0.9989999999999999,
+    "acc_r32_trained_AoA_optical_M256_6bit": 0.9989999999999999,
+    "acc_r32_trained_AoA_optical_M256_8bit": 0.9989999999999999,
+    "acc_r32_trained_AoA_optical_M256_nonebit": 0.9989999999999999,
+    "acc_r32_trained_AoA_optical_M1024_6bit": 0.9989999999999999,
+    "acc_r32_trained_AoA_optical_M1024_8bit": 0.9989999999999999,
+    "acc_r32_trained_AoA_optical_M1024_nonebit": 0.9989999999999999,
+    "frac_runs_at_ceiling": 0.9055555555555556,
+    "frac_r32_runs_at_ceiling": 0.9833333333333333,
+    "min_accuracy_anywhere": 0.990966796875,
+    "test_has_discriminating_power": false
+  },
+  "units": {
+    "accuracy": "fraction correct",
+    "paired": "fraction correct on both"
+  },
+  "runtime_s": 994.226770401001,
+  "notes": "Tests whether amplification binds the ARCHITECTURE or only the fit-then-quantise COMPILATION strategy. Accuracies are bounded in (0,1) so intervals are logit, not t -- a t-interval on round 2's near-ceiling accuracies produced an upper bound above 1.0. The digital control has the same coefficient count and no optics, so the optical-digital gap at matched M isolates what the dictionary costs end to end. CEILING CAVEAT, added after inspecting the run: 163 of 180 runs (91%) land at EXACTLY 1.0000, and 118 of 120 at r=32 (98%). The minimum accuracy anywhere is 0.991. The falsifier is therefore recorded as not triggered on its literal terms -- r=32 does reach r=16-comparable accuracy -- but the test has essentially NO DISCRIMINATING POWER: the 8-key/8-value recall task is far inside capacity at r=32 for every M swept. This result must NOT be read as evidence that amplification fails to bind the architecture; it is evidence that this task never probed the regime. A rerun needs a harder task (more key-value bindings, not smaller M -- M=64 at r=32 is already the same 16x compression ratio as the informative M=16 point at r=16, and it still saturates). DISPLAY NOTE: logit_ci clips at eps = 1/(2n*100) = 1e-3, so a true 1.0000 is reported as 0.9990 with a zero-width interval.",
+  "git_commit": "not_a_git_repository",
+  "git_dirty": false,
+  "git_commit_paper_repo": "not_a_git_repository",
+  "engine_source_sha256": "28f8d632966e757347f208f29559d1d0147ad864eb95832bfe8bc054202cd2bb",
+  "engine_source_files_hashed": [
+    "train/physics.py"
+  ],
+  "engine_source_files_expected": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "engine_source_files_missing": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m"
+  ],
+  "python_version": "3.12.13",
+  "numpy_version": "2.0.2",
+  "platform": "Linux-6.6.122+-x86_64-with-glibc2.35",
+  "timestamp_utc": "2026-07-30T12:03:28Z"
+}

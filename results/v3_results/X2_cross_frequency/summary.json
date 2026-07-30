@@ -1,0 +1,77 @@
+{
+  "experiment": "X2_cross_frequency",
+  "status": "ran",
+  "config": {
+    "lambda_mm": 10.714285714285714,
+    "dx_mm": 5.3571428571428568,
+    "fc_GHz": 28,
+    "K_list": [
+      5,
+      3
+    ],
+    "L_mm": 40,
+    "r": 32,
+    "embedding_grid": 128,
+    "frac_bw": [
+      0,
+      0.001,
+      0.003,
+      0.01,
+      0.03,
+      0.06
+    ],
+    "n_comb_lines": 5,
+    "dispersion_models": [
+      "prop_only",
+      "path_delay",
+      "resonant"
+    ],
+    "mask_families": [
+      "trained",
+      "random",
+      "flat"
+    ],
+    "Q_resonant": 20,
+    "seed": 2.0260729E+7
+  },
+  "results": {
+    "offdiag_dB_at_3pct_K5_trained_prop_only": -4.5592589318013568,
+    "offdiag_dB_at_3pct_K5_random_prop_only": -0.4501494313769378,
+    "offdiag_dB_at_3pct_K5_flat_prop_only": -25.3950165364779,
+    "offdiag_dB_at_3pct_K5_trained_path_delay": -4.2576279450334349,
+    "offdiag_dB_at_3pct_K5_random_path_delay": -0.4486900235846028,
+    "offdiag_dB_at_3pct_K5_flat_path_delay": -25.3950165364779,
+    "offdiag_dB_at_3pct_K5_trained_resonant": -0.66943028841393259,
+    "offdiag_dB_at_3pct_K5_random_resonant": -0.18669535360674122,
+    "offdiag_dB_at_3pct_K5_flat_resonant": -25.3950165364779,
+    "predistort_residual_at_3pct_K5_trained_path_delay": 5.6862873607000488E-16,
+    "predistort_residual_diagC_at_3pct_K5_trained_path_delay": 0.043060607970556081,
+    "noise_amp_dB_at_3pct_K5_trained_path_delay": 1.6557308733533858,
+    "offdiag_post_dB_at_3pct_K5_trained_path_delay": -274.9341323026008,
+    "sv_spread_dB_at_3pct_K5_trained_path_delay": 23.733909201664876,
+    "worst_offdiag_dB_at_3pct_any_config": -0.11955468335668609,
+    "worst_noise_amp_dB_at_3pct_any_config": 15.134799620388833,
+    "worst_offdiag_dB_at_6pct_any_config": -0.10157684423060094,
+    "worst_noise_amp_dB_at_6pct_any_config": 14.031298691578209
+  },
+  "units": {
+    "offdiag_dB": "dB",
+    "predistort_residual": "dimensionless (relative Frobenius)",
+    "noise_amplification_dB": "dB",
+    "gain_spread": "dimensionless"
+  },
+  "runtime_s": 358.8955135,
+  "notes": "A(f) = U(f) M(f), r x r, obtained by launching the r X1 modes and projecting onto the same frequency-independent mode basis. Reported value per bandwidth is the WORST comb line. METRIC: G = A_ref \\ A(f) (pseudo-inverse), which is exactly I at zero bandwidth so the four components measure DRIFT ALONE. Reading the prompt's A(f)^dag A(g) as a conjugate transpose instead gives a quantity dominated by the stack's intrinsic mode mixing (~-2.4 dB off-diagonal even at zero bandwidth) and blind to frequency -- see drift_metrics() for the full argument. Only offdiag_mixing_dB is fundamentally harmful; global and per-mode phase are removed by the per-pair calibration a coherent receiver already needs, sv_spread by rescaling at a noise cost. PREDISTORTION: A(f) is square and well conditioned, so the unconstrained r x r C is EXACT (predistort_residual = machine eps everywhere); that column is retained only to document the fact. The informative quantities are noise_amplification_dB, gain_spread, and predistort_residual_diagC -- the residual left by the cheap per-mode diagonal calibration a real system would apply (r coefficients per comb line instead of r^2). Resonant model is phase-only (all-pass, Q=20) and therefore a LOWER bound on true resonant-cell drift.",
+  "git_commit": "not_a_git_repository",
+  "engine_source_sha256": "3838bf0b016c6211ec37a52bfcb275b8f20b77832e28f411698d9c4699a78fb9",
+  "engine_source_files": [
+    "room_editor/asm_propagate.m",
+    "room_editor/d2nn_forward.m",
+    "room_editor/d2nn_forward_new.m",
+    "room_editor/d2nn_detector.m",
+    "train/physics.py"
+  ],
+  "matlab_version": "25.2.0.2998904 (R2025b)",
+  "timestamp_utc": "2026-07-29T14:56:11Z",
+  "host": "MSI"
+}
