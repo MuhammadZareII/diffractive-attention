@@ -1,0 +1,26 @@
+# Git LFS is deliberately NOT used. Every tracked file is under 50 MB; the
+# three binaries that were not are excluded and regenerable (see .gitignore
+# and results/README.md). Adding LFS would put a bandwidth quota between a
+# reader and the data for no benefit.
+
+# ── source: normalise line endings ─────────────────────────────────────────
+*.py    text eol=lf
+*.m     text eol=lf
+*.tex   text eol=lf
+*.bib   text eol=lf
+*.cff   text eol=lf
+*.md    text eol=lf
+*.ipynb text eol=lf
+
+*.mat   binary
+*.npy   binary
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+
+# ── results/ is an archive: store it byte-for-byte as the runs produced it ──
+# LAST, because later rules win in .gitattributes. These files were written on
+# Windows and carry CRLF; normalising them to LF would change their bytes, and
+# this repository's stated property is that the results tree is byte-identical
+# to the run output apart from three documented edits. So conversion is OFF.
+results/** -text

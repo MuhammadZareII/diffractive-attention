@@ -1,0 +1,22 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Muhammad Zareii
+
+This licence applies to the DATA and DOCUMENTS in this repository:
+
+    results/      all CSV, JSON and .mat result files
+    papers/       LaTeX sources and figures
+    briefs/       the experiment briefs
+    docs/         handoff and project notes
+
+The SOFTWARE in this repository (experiments/, verify/) is licensed separately
+under Apache License 2.0; see LICENSE-CODE.
+
+You are free to share and adapt this material for any purpose, including
+commercially, provided you give appropriate credit, link to the licence, and
+indicate if changes were made.
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:         https://creativecommons.org/licenses/by/4.0/
+
+Attribution should cite the papers listed in CITATION.cff.

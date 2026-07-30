@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "diffractive-attention: free-space diffractive optics for attention state, with the design constraints that bound it"
+abstract: >-
+  Numerical study of a free-space diffractive optical realisation of attention
+  state at 28 GHz. Contains two papers, the complete experiment programme, all
+  result CSVs, and a verification script that re-derives every headline number
+  from released data.
+type: software
+authors:
+  - family-names: Zareii
+    given-names: Muhammad
+repository-code: "https://github.com/MuhammadZareII/diffractive-attention"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+version: "1.0-preprint"
+date-released: 2026-07-30
+keywords:
+  - diffractive optical neural network
+  - optical computing
+  - attention mechanism
+  - angular spectrum method
+  - millimetre wave
+references:
+  - type: article
+    title: "Pair-resolved scaling laws for diffractive optical attention"
+    authors:
+      - family-names: Zareii
+        given-names: Muhammad
+    notes: "papers/scaling-law/main_v2.tex"
+  - type: article
+    title: "State-form design constraints for diffractive optical attention"
+    authors:
+      - family-names: Zareii
+        given-names: Muhammad
+    notes: "papers/design-constraints/main_v4.tex"

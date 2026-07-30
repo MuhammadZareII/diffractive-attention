@@ -1,0 +1,32 @@
+# ── build artefacts ──────────────────────────────────────────────────────
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# ── built PDFs of the papers ─────────────────────────────────────────────
+# main.pdf (37 MB) and main_v2.pdf (37.8 MB) exceed what belongs in git.
+# They are attached to the GitHub Release instead. Figure PDFs under figs*/
+# ARE tracked -- they are sources, not build output.
+papers/*/main.pdf
+papers/*/main_v*.pdf
+
+# ── result archives ──────────────────────────────────────────────────────
+# The four round zips (65.7 / 4.9 / 4.1 / 3.9 MB) are byte-for-byte redundant
+# with the unpacked results/v3_results/ tree, which is what INDEX.md indexes.
+*.zip
+
+# ── regenerable large binaries (see results/README.md) ───────────────────
+# Excluded on size, not on relevance. Each is reproducible from a released
+# script, and the output contract guarantees nothing lives only in a .mat.
+results/v3_results/X1_mode_basis/raw.mat
+results/v3_results/X1_mode_basis/mode_basis.mat
+results/v3_results/X4_context_rank/x4_subspace.mat
+results/v3_results/_cache/
