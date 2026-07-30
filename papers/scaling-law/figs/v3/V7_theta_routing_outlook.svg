@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="350" viewBox="0 0 1400 350">
+  <title>Theta-routing outlook</title><desc>Compact unimplemented routing concept.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#151515;font-size:21px}
+    .panel{font-size:24px;font-weight:700}.label{font-size:22px;font-weight:600}.small{font-size:19px}
+    .math{font-family:'Times New Roman',Times,serif;font-size:24px;font-style:italic}
+    .axis{stroke:#151515;stroke-width:1.4}.guide{stroke:#C8CCD0;stroke-width:1;stroke-dasharray:4 4}
+  </style><rect width="1400" height="350" fill="#fff"/><text x="25" y="32" font-style="italic" class="small" fill="#666A70">OUTLOOK - not implemented or tested</text><rect x="310" y="72" width="18" height="205" fill="#6D8FAE" fill-opacity="0.58" stroke="#151515" stroke-width="1.2"/><rect x="500" y="72" width="18" height="205" fill="#6D8FAE" fill-opacity="0.58" stroke="#151515" stroke-width="1.2"/><rect x="690" y="72" width="18" height="205" fill="#6D8FAE" fill-opacity="0.58" stroke="#151515" stroke-width="1.2"/><rect x="880" y="72" width="18" height="205" fill="#2F7182" fill-opacity="0.8" stroke="#151515" stroke-width="1.2"/><rect x="1070" y="72" width="18" height="205" fill="#6D8FAE" fill-opacity="0.58" stroke="#151515" stroke-width="1.2"/>
+  <path d="M65 175H1360" fill="none" stroke="#244A73" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <path d="M75 305C300 285,575 245,860 188C930 174,990 175,1090 175" fill="none" stroke="#2F7182" stroke-width="2.1" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
+  <text x="70" y="158" class="small" fill="#244A73">early route</text><text x="250" y="322" class="small" fill="#2F7182">late-entry route</text>
+  <path d="M792 205A92 92 0 0 1 878 180" fill="none" stroke="#151515" stroke-width="1.2"/><text x="823" y="212" class="math" >θ</text>
+  <circle cx="1090" cy="175" r="9" fill="#fff" stroke="#151515" stroke-width="1.4"/><circle cx="1090" cy="175" r="3" fill="#244A73"/>
+  <text x="1110" y="156" class="small">coherent sum</text><text x="319" y="300" text-anchor="middle" class="small">layer 1</text><text x="889" y="300" text-anchor="middle" class="small">programmable layer</text></svg>

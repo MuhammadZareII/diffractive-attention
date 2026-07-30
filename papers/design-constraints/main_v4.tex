@@ -1,0 +1,1151 @@
+%=======================================================================
+%  Prompt-Programmable Diffractive Memory --- v4 PREPRINT
+%  Supersedes main_v3.tex.  Incorporates numerical rounds 3 and 4.
+%  Figures live in figs_v4/ (see v3_prompts/v4_figures_CLAUDE_PROMPT.md);
+%  placeholders are drawn where a figure is not yet in place.
+%=======================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{mdframed}
+\usepackage{placeins}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+
+\graphicspath{{figs_v4/}{figs_v3/}}
+
+% float packing: many wide, short figures -> let them share pages with text
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.70}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
+%---------------------------------------------------------------- macros
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\Mm}{\mathsf{M}}
+\newcommand{\Dd}{\mathsf{D}}
+\newcommand{\kF}{\kappa_{F}}
+\newcommand{\dmodel}{d_{\mathrm{model}}}
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+% Figure body: renders the file if present, otherwise a labelled placeholder.
+\newcommand{\FIGBODY}[2]{%
+  \IfFileExists{figs_v4/#1}{\includegraphics[width=#2\linewidth]{#1}}{%
+  \IfFileExists{figs_v3/#1}{\includegraphics[width=#2\linewidth]{#1}}{%
+    \setlength{\fboxrule}{0.6pt}%
+    \fbox{\begin{minipage}[c][0.20\linewidth][c]{#2\linewidth}%
+      \centering\small\textsf{figure slot}\par\vspace{2pt}\texttt{\detokenize{#1}}%
+    \end{minipage}}}}}
+
+\newmdenv[linewidth=0.8pt,linecolor=black,backgroundcolor=black!3,
+          innertopmargin=8pt,innerbottommargin=8pt,
+          innerleftmargin=10pt,innerrightmargin=10pt,
+          skipabove=10pt,skipbelow=10pt]{assumpbox}
+
+%---------------------------------------------------------------- title
+\title{\bfseries Prompt-Programmable Diffractive Memory:\\[3pt]
+\large Writability and Reachability Are Different Constraints}
+\author{Muhammad Zareii\\[2pt]\small \TODO{affiliation}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fcolorbox{black}{yellow!12}{\parbox{0.92\linewidth}{\small
+\textbf{Preprint --- not a finished paper.} This draft is circulated to fix ideas
+and expose them to criticism. It supersedes an earlier version whose central
+claim it partly withdraws: see \S\ref{sec:withdrawn} for a complete record of
+what changed and why. Two experiments in the most recent round are reported as
+\emph{mis-specified rather than as results}, and the decisive measurement named
+in \S\ref{sec:limits} has not been made. Read \S\ref{sec:limits} before quoting
+anything.}}
+\end{center}
+
+\begin{abstract}
+\noindent
+A diffractive optical network computes a fixed linear map by propagation alone.
+Attention does not fit that description: its mixing coefficients depend on token
+content, so no arrangement of permanent masks can produce them. A companion
+paper~\citep{zareii2026limits} shows that resolving every query--key pair
+optically obeys a detector--time scaling law, and is expensive. This paper takes
+the other route. Tokens never interfere; a compact token state passes through a
+fixed diffractive stack, is gated by a single electronically addressable plane
+holding a compressed context state, and passes through a second fixed stack, so
+that $\Delta z = A[m \odot (Bz)]$ with $m$ the only prompt-dependent quantity.
+
+We characterise this architecture numerically on a validated 28\,GHz free-space
+engine. The organising finding is that the architecture has \emph{two} distinct
+constraints, and which one binds depends on how the context state is produced.
+
+\emph{If the state is compiled} --- a target operator is specified and the plane
+coefficients are solved for --- the constraint is \textbf{conditioning}, and it
+is removable. The physical dictionary is severely ill-conditioned, and solving
+exactly demands coefficients $10^{5}$ times the operator norm, which no
+achievable bit depth survives. But exactness is not required. A regularised
+solve trades a small reconstruction residual for an enormous reduction in
+coefficient amplification: at $r = 32$ the 8-bit realisation error falls from
+$84.0$ to $0.124\,[0.111,0.139]$ at a $5.3\%$ residual, and the per-token
+additive structure the architecture requires survives regularisation exactly
+(deviation $1.7\times10^{-13}$). An earlier version of this work reported $r=32$
+as unwritable; that verdict was an artefact of evaluating the solve at machine
+precision. We give a calibrated model of the realisation error, governed by the
+dictionary's Frobenius condition number, that predicts held-out measurements to
+within $10.9\%$.
+
+\emph{If the state is trained} --- coefficients learned end to end with the wave
+physics in the loop, never specifying a target operator --- conditioning does not
+bind at all, and the constraint is instead the \textbf{reachable set of the
+compressed plane}. Against a digital model of equal coefficient count, the
+optical path loses $0.964$ to $0.666$ at $4\times$ addressable-coefficient
+compression, and the gap closes only as the compression is given up. Crucially
+this gap is \emph{independent of write precision}: accuracy is flat from 8 bits
+to unquantised. No improvement in the modulator recovers it.
+
+We claim: feasibility at $r = 16$, a removable-obstruction result at $r = 32$
+for the compiled path, and the separation of two constraints that an earlier
+version of this work conflated. We do not claim a working language-model-scale
+system, a validated mask-design rule, or any advantage in speed, energy or
+memory; \S\ref{sec:resources} states where the optical path loses.
+\end{abstract}
+
+%=======================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{The asymmetry, and two ways around it}
+
+At inference a transformer's projections and feed-forward blocks are fixed linear
+operators --- exactly what a cascade of trained phase masks separated by free-space
+propagation performs natively and passively~\citep{lin2018}. Attention is the
+exception. The coefficient mixing tokens $i$ and $j$ depends on the content at
+both positions~\citep{vaswani2017}, and no composition of fixed,
+field-independent operations can produce a content-dependent coefficient.
+
+There are two ways to respond, and they lead to different machines.
+
+The first is to make the tokens interfere. Encode each token as a coherent field
+on its own carrier; a square-law detector then produces every pairwise inner
+product at a distinct beat frequency, and the attention score matrix appears in
+the photocurrent spectrum. The companion paper~\citep{zareii2026limits} develops
+this route and finds a bound: under an uncompensated encoder, detector count and
+readout time obey $D\cdot T \gtrsim C_{\mathrm{geom}}P\sqrt{d_k}/(\epsilon f_c)$
+with $P$ the number of pair scores required. In prefill, where $P = N^2/2$, the
+product is unaffordable at every operating point.
+
+The second is not to make the tokens interfere at all. If the content-dependence
+is carried by a small \emph{stored state} rather than by pairwise interference,
+then the only multiplication needed is a mask --- and a mask is the one
+content-dependent operation a diffractive stack performs natively, provided one
+plane is electronically addressable. This paper develops that route.
+
+\subsection{Two compilation paths, and two different constraints}
+\label{sec:twopaths}
+
+The architecture is stated in \S\ref{sec:arch}. It is not novel in form: it is a
+feature-wise modulation~\citep{perez2018film} of a fixed operator, and its
+algebra is that of linear attention's key--value state~\citep{katharopoulos2020}
+in a factored basis. Optical associative memory is older still --- volume
+holographic implementations date to the late
+1980s~\citep{psaltis1988adaptive,psaltis1988higher,farhat1985}.
+
+What is new is the numerical characterisation. The single most useful thing it
+produces is a distinction that an earlier version of this work missed. There are
+two ways to obtain the plane coefficients $m$, and \emph{they fail for different
+reasons}:
+
+\begin{assumpbox}
+\textbf{Two paths to the same plane, two different binding constraints.}
+\begin{description}[leftmargin=1.6em,itemsep=3pt,topsep=3pt]
+  \item[Compile.] Specify a target operator $S$ --- from a trained digital model,
+    say --- and solve $\Dd m = \operatorname{vec}S$ for the coefficients. What
+    binds is \textbf{conditioning}: the physical dictionary $\Dd$ is severely
+    ill-conditioned, so an exact solve demands enormous coefficients.
+    \emph{This obstruction is removable} by regularising the solve
+    (\S\ref{sec:regularised}).
+  \item[Train.] Never specify $S$. Learn $m$, the readout, and the fixed masks
+    jointly with the wave physics in the loop. Conditioning never arises,
+    because no inverse is taken. What binds instead is the
+    \textbf{reachable set of the plane at the addressable-coefficient count
+    actually used} --- and this is \emph{not} removable by better precision
+    (\S\ref{sec:ksweep}).
+\end{description}
+\end{assumpbox}
+
+The earlier version of this paper claimed that ``every capacity question has a
+favourable answer and every difficulty is a conditioning problem''. The first
+half survives for the compiled path and is now stronger, because the conditioning
+obstruction turns out to be removable. The second half does not survive: on the
+trained path the difficulty is a capacity question, it binds at exactly the
+compression ratios the architecture exists to provide, and no amount of
+conditioning work touches it. \S\ref{sec:withdrawn} records the withdrawal.
+
+We claim: feasibility at $r = 16$; a removable-obstruction result and a precision
+specification at $r = 32$ for the compiled path; a calibrated error model; and
+the separation above. We do not claim: a working language-model-scale system,
+exact softmax attention, a validated mask-design rule, or any advantage in speed,
+energy or memory. \S\ref{sec:limits} is not a formality.
+
+\subsection{Why 28\,GHz, and why a validated engine matters}
+
+All simulation runs on an existing, independently validated free-space D\textsuperscript{2}NN
+engine at 28\,GHz: 32$\times$32 elements at $\lambda/2 = 5.357$\,mm, a
+171.4\,mm aperture, angular-spectrum propagation. The engine passes 23 of 23
+validation scenes, including Parseval and an angular-spectrum
+versus Rayleigh--Sommerfeld cross-check. The differentiable PyTorch twin used for
+training agrees with the MATLAB path to $2.9\times10^{-6}$.
+
+We report this because simulation-only optical-computing results are easy to
+produce and hard to trust. Every number below is traceable to a script, a CSV
+column, and an engine source hash. Two independent reproductions of the
+propagator against the stored mode basis agree to $1.7\times10^{-15}$ on the
+leading 32 eigenvalues.
+
+%=======================================================================
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Diffractive networks and optical matrix engines.}
+\citet{lin2018} established the trained-mask-cascade paradigm; the literature
+since is dominated by sensing and classification~\citep{gao2024doa,gao2026aednn,
+nonlinear2025,phasemux2025}, reviewed by \citet{wang2026review}. Optical matrix
+engines reach model scale~\citep{hamerly2019,sludds2022,na2026,lightcode2025},
+and \citet{luan2026} demonstrate single-shot matrix--matrix multiplication by
+spatial--spectral hypermultiplexing.
+
+\paragraph{Photonic attention.}
+\citet{tian2025ptc} compute attention by interference on an integrated chip;
+HyAtten~\citep{hyatten2025} partitions attention across optical and electronic
+domains; PRISM~\citep{prism2026} uses photonics for cache block selection rather
+than for attention itself. None operate in the free-space multi-layer diffractive
+setting.
+
+\paragraph{Optical associative memory --- the closest prior art.}
+Volume-holographic associative memory stored many key--value associations in a
+photorefractive medium and retrieved a value from a partial
+key~\citep{psaltis1988adaptive,psaltis1988higher}; \citet{farhat1985} implemented
+the Hopfield model optically. The mechanism there and here is recognisably the
+same: write associations into a physical medium, then query optically. Four things
+differ. The encodings here are \emph{learned} rather than fixed; the storage
+medium is an electronically addressable plane rather than a photorefractive
+crystal, so write time is set by electronics and not by material dynamics; the
+surrounding backbone is a trained diffractive stack that also performs the
+non-memory linear algebra; and we report a measured precision specification
+rather than a demonstration. We do not claim priority on the concept.
+
+\paragraph{Conditional computation.}
+$\Delta z = A[m\odot(Bz)]$ is feature-wise linear modulation~\citep{perez2018film}
+in a learned basis, and is closely related to low-rank
+adaptation~\citep{hu2022lora} with the adaptation made prompt-dependent. That the
+recurrent state of linear attention is $O(1)$ in
+context~\citep{katharopoulos2020,mamba2023} is a known algorithmic fact and is
+\emph{not} claimed here. What is new is a physical reason, with a constant
+attached, for a diffractive machine to prefer this form.
+
+\paragraph{Conditioning and dictionary design.}
+The reachable-set metrics we test against --- mutual coherence and effective rank
+--- are inherited from compressed sensing and dictionary learning, where they
+control sparse recovery. \S\ref{sec:bulktail} shows they are the wrong metrics
+for this problem, for a structural reason: they are bulk statistics of the
+spectrum, whereas realisability under a finite-precision modulator is a tail
+property.
+
+%=======================================================================
+\section{Architecture}
+\label{sec:arch}
+
+\subsection{The operator}
+
+A token carries a compact state $z \in \mathbb{C}^{r}$, encoded as amplitudes of
+$r$ orthonormal spatial modes so that one token is one delocalised coherent field
+(\S\ref{sec:modes}). The context-dependent update is
+\begin{equation}
+  \Delta z_t = A\big[\,m_t \odot (B z_t)\,\big],
+  \qquad
+  m_{t+1} = m_t + g(z_t),
+  \label{eq:block}
+\end{equation}
+with $A$ and $B$ fixed diffractive stacks and $m$ the only prompt-dependent
+quantity. Tokens never interfere with one another: each passes through the same
+operator independently, so no pair addressing, comb construction or
+cross-frequency overlap is required. This is what removes the obstructions
+catalogued in~\citep{zareii2026limits}.
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{V2_memory_block.pdf}{0.98}
+\caption{The memory block as an operator chain. The compact state is expanded onto the programmable cells, gated elementwise, and contracted back: $r \to M \to r$.}
+\label{fig:v2}
+\end{figure}
+
+\subsection{$\operatorname{diag}(m)$ is diagonal in the pixel basis}
+\label{sec:pixelbasis}
+
+A physical programmable plane performs $E_{\mathrm{out}}(x,y) = m(x,y)
+E_{\mathrm{in}}(x,y)$. It is diagonal in its own \emph{cell} basis, not in an
+abstract modal basis, and this is not a detail --- it fixes what the architecture
+can express. The realised operator is
+\begin{equation}
+  S(m) \;=\; A\operatorname{diag}(m)B \;=\; \sum_{p=1}^{M_{\mathrm{cell}}} m_p\,S_p,
+  \qquad
+  S_p = A e_p e_p^{\!\top} B,
+  \label{eq:dictionary}
+\end{equation}
+a mixture of $M_{\mathrm{cell}}$ rank-one \emph{atoms} that are \textbf{fixed by
+the optics}. The atoms are not free parameters; they are learnable only through
+the masks in $A$ and $B$. Every result in this paper follows from the geometry of
+the dictionary $\Dd = [\operatorname{vec}S_1 \cdots \operatorname{vec}S_{M_{\mathrm{cell}}}]$.
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{A1_hero_stack.pdf}{0.98}
+\caption{Physical architecture. Six permanent phase planes implement $B$ and $A$; the single electronically addressable plane between them holds the context state $m_t$ and is the only prompt-dependent element. Conceptual illustration produced with a generative image tool and annotated deterministically; schematic, not to scale.}
+\label{fig:a1}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{V3_physical_programmable_plane.pdf}{0.98}
+\caption{The programmable plane in its physical basis. $B$ expands the compact state onto the $32\times32$ physical cells, the plane multiplies pointwise, and $A$ contracts back to $r$ modes. Drawn with $M = 256$ as $2\times2$ driven groups: all 1024 cells are modulated, only $M$ distinct values are written.}
+\label{fig:v3}
+\end{figure}
+
+\subsection{Scope}
+
+\begin{assumpbox}
+\textbf{Assumptions and exclusions.}
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item Propagation is angular-spectrum, scalar, lossless. Insertion loss is
+        \textbf{not} modelled. \S\ref{sec:throughput} reports an optical
+        throughput proxy precisely because this exclusion turns out to matter.
+  \item Masks are phase-only, continuous $[0,2\pi]$, 32$\times$32 at $\lambda/2$.
+  \item The programmable plane is complex unless stated; phase-only and
+        amplitude-only are reported as constrained cases.
+  \item \textbf{Quantiser convention.} Unless stated, ``$b$-bit'' means uniform
+        quantisation of the real and imaginary parts of $m$ to $b$ bits each,
+        with full scale set to $\max_p|m_p|$ \emph{per prompt}. This is a
+        load-bearing choice, not a formatting detail: \S\ref{sec:errmodel} shows
+        that a modulator whose range is fixed in advance obeys a different and
+        harsher law.
+  \item Nonlinearity between blocks is assumed available and is
+        \textbf{not designed}; its cost is counted in \S\ref{sec:resources} and
+        it is the dominant term.
+  \item Oblique (angle- and depth-selective) routing is \textbf{named and
+        deferred}. It appears nowhere in the results.
+  \item No fabrication. Every result is simulation on the validated engine.
+\end{enumerate}
+\end{assumpbox}
+
+%=======================================================================
+\section{The physical layer}
+\label{sec:physical}
+
+\subsection{Modes: aperture capacity is not the constraint}
+\label{sec:modes}
+
+The encoding must be an isometry for interference to compute inner products, and
+under a finite aperture the natural basis is the eigenbasis of the
+propagate-and-truncate operator, for which aperture-induced error is diagonal and
+invertible~\citep{slepian1961,landau1961,foxli1961,boydgordon1961}. We build that
+operator explicitly at the engine geometry and count its usable modes.
+
+At $z = 100$\,mm, $239$ modes survive with $\lambda_n > 0.95$ (participation ratio
+$313.4$); at $z = 171.4$\,mm, $123$ modes. The architecture uses $r = 16$--$32$.
+\emph{The aperture is nowhere near limiting.} We state this precisely because it
+is the first thing a reader assumes will bind --- and because \S\ref{sec:ksweep}
+finds a capacity constraint elsewhere, in the reachable set of the compressed
+plane rather than in the aperture.
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{fig03_mode_spectra.pdf}{0.92}
+\caption{Eigenvalue spectra of the
+propagate-and-truncate operator and usable mode count versus Fresnel number.}
+\label{fig:f03}
+\end{figure}
+
+\begin{remark}[One-dimensional heuristics do not give two-dimensional counts]
+The familiar $2N_F$ per-axis mode count is a one-dimensional statement. We report
+it, its naive two-dimensional square, the empirical count from the full 2-D
+eigenspectrum, and the participation ratio as four distinct quantities, because
+conflating them overstates capacity.
+\end{remark}
+
+\begin{remark}[The mode basis is not unique where the spectrum is degenerate]
+At $z = 100$\,mm the eigenvalues are near-degenerate across the $r = 16$
+boundary: two independent eigendecompositions agreeing to $10^{-15}$ on the
+eigenvalues span \emph{different} 16-dimensional subspaces (smallest principal
+angle cosine $0.018$). At $r = 32$, and at $z = 171.4$\,mm for both $r$, they
+agree. Any reproduction must therefore carry the stored basis rather than
+recompute it.
+\end{remark}
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{V1_token_wavefield.pdf}{0.98}
+\caption{A token as a wavefield. The $r$ components of $z$ are amplitudes of $r$ delocalised orthonormal modes, not values at $r$ pixels: one token is one coherent field spanning the aperture. Field computed from the measured mode basis.}
+\label{fig:v1}
+\end{figure}
+
+\subsection{One carrier suffices}
+\label{sec:onecarrier}
+
+The comb inherited from the pair-resolved route is unnecessary here, and the
+reason is structural rather than empirical: $m(x,y)$ modulates every optical
+frequency present at that instant, so frequency multiplexing can only parallelise
+operations that share the same $m$. Anything requiring a different $m$ must be
+separated in time regardless of how many carriers exist.
+
+Per regime: decode places exactly one token in the aperture, whose $r$ modes are
+already separated spatially, so one carrier suffices. Prompt loading computes
+$m_{\mathrm{prompt}} = \sum_j g(z_j)$ \emph{electronically} and writes it once, so
+it is a DAC operation with no optical multiplexing to exploit --- again one
+carrier. \textbf{Decode: 1. Prefill: 1.}
+
+This deletes the entire cross-frequency problem of Appendix~\ref{app:crossfreq}
+from the datapath. We report it anyway, because it bears directly on the
+companion paper and because any future multi-token-in-aperture variant inherits it.
+The headline: uncompensated off-diagonal mode mixing reaches $-4.26$\,dB at 3\%
+fractional bandwidth against a $-30$\,dB criterion; full-matrix predistortion
+removes it to machine precision at a detector-referred noise cost of $1.66$\,dB;
+diagonal-only correction does not, so the correction is a full $r^2$ matrix per
+comb line.
+
+%=======================================================================
+\section{The reachable set and its conditioning}
+\label{sec:reachable}
+
+\subsection{Reachability is free; conditioning is not}
+
+Probing each cell gives the physical dictionary $\{S_p\}$ of
+Eq.~\eqref{eq:dictionary} directly. Two facts follow, and they pull in opposite
+directions.
+
+$\operatorname{rank}\operatorname{span}\{S_p\} = r^2$ for trained and random
+masks alike: \textbf{the plane can reach every operator in the space}. But the
+dictionary is severely redundant --- mutual coherence $0.941$ and effective rank
+$74.4$ of $1024$ at $r = 32$ --- so reaching a given operator can demand enormous
+coefficients. On the task-trained stack the exact solve gives
+$\|m\|/\|S\| = 1.6\times10^{5}$ at $r = 32$, against $158$ at $r = 16$.
+
+\subsection{Mask design moves the bulk metrics substantially}
+
+The masks are the lever available. Optimising them by gradient descent through
+the differentiable propagation model, against an objective combining dictionary
+effective rank and coherence, gives Table~\ref{tab:conditioning}.
+
+\begin{table}[h]
+\centering\small
+\caption{Dictionary conditioning by mask family, all at embedding grid 128 in
+float64. Mean [95\% CI] over $\ge 5$ seeds where the family is stochastic;
+\textbf{the flat and task-trained rows are single deterministic instances and
+carry no interval}. The $r^2$ column is the hard ceiling on effective rank.
+\textbf{Correction:} an earlier version of this table reported the optimised row
+as a mean over three coherence weights ($w = 0,\,0.5,\,2$), which describes no
+stack that exists; the values here are the $w = 0$ member, which is the stack
+carried into every downstream experiment. That earlier table was also computed at
+embedding grid 64, which agrees with grid 128 to $0.05\%$ on effective rank and
+differs by $237\%$ on the spectral tail at $r = 32$ --- see \S\ref{sec:bulktail}.}
+\label{tab:conditioning}
+\begin{tabular}{llrrrr}
+\toprule
+$r$ & masks & eff.\ rank & ($r^2$) & coherence & throughput $\|B\|_F^2/r$ \\
+\midrule
+16 & flat            & 27.2  & 256  & 0.998 & 1.000 \\
+16 & task-trained    & 36.4  & 256  & 0.941 & 0.755 \\
+16 & random          & 156.9 [154.3, 159.5] & 256 & 0.687 & 0.217 \\
+16 & \textbf{optimised} & \textbf{225.7} & 256 & \textbf{0.613} & 0.161 \\
+\midrule
+32 & flat            & 50.6  & 1024 & 0.994 & 1.000 \\
+32 & task-trained    & 74.4  & 1024 & 0.935 & 0.741 \\
+32 & random          & 330.3 [321.0, 339.6] & 1024 & 0.626 & 0.212 \\
+32 & \textbf{optimised} & \textbf{540.1} & 1024 & \textbf{0.504} & 0.160 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Against the task-trained stack, optimisation gains $6.2\times$ at $r = 16$ and
+$7.3\times$ at $r = 32$ in effective rank, and improves coherence by
+$1.5$--$1.9\times$. At $r = 16$ it reaches 88\% of the arithmetic ceiling $r^2$.
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{fig06_phase_masks.pdf}{0.95}
+\caption{The actual phase masks. Task-trained versus
+conditioning-optimised, three planes each for $B$ and $A$, with radially averaged
+spatial-frequency spectra.}
+\label{fig:f06}
+\end{figure}
+
+\subsection{The bulk metrics do not predict writability}
+\label{sec:bulktail}
+
+They do not, however, predict what they were chosen to predict. Reading the
+coefficient-amplification column of the same experiment --- omitted from the
+earlier version of this table --- optimisation made amplification
+\emph{significantly worse} at $r = 16$, from $159.3$ to $171.1\,[168.1,174.2]$,
+while improving the condition number $37\times$ and shrinking the largest atom
+$19\times$.
+
+The reason is structural, and it generalises past this architecture.
+
+\begin{proposition}[Bulk metrics cannot control a tail property]
+\label{prop:bulktail}
+Effective rank, defined as the participation ratio
+$(\sum_i\lambda_i)^2/\sum_i\lambda_i^2$ of the eigenvalues of
+$\Dd^{H}\Dd$, is insensitive to the smallest $\lambda_i$: contributions vanish
+quadratically. Mutual coherence is a pairwise maximum over normalised atoms.
+Both are unchanged under $\Dd \to c\Dd$. Coefficient amplification, by contrast,
+is bounded by $1/\sigma_{\min}(\Dd)$ --- a property of the extreme tail of the
+spectrum. A dictionary may therefore have high effective rank and low coherence
+while being numerically singular; the task-trained $r = 32$ dictionary has
+effective rank $74$ and $\sigma_{\min}/\sigma_{\max} = 1.3\times10^{-6}$
+simultaneously.
+\end{proposition}
+
+Two consequences. First, an objective built from these two metrics is
+structurally incapable of controlling realisability, which is what the
+amplification column shows. Second, and more practically, the same lesson applies
+to \emph{methodology}: the mask-optimisation experiments were validated on a
+coarse propagation grid by checking that effective rank agreed with the fine grid
+to $0.05\%$. It did. The spectral tail differed by $237\%$ at $r = 32$. Bulk
+agreement does not license tail conclusions, and we were caught by exactly the
+error the proposition describes.
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{fig07_reachable_set.pdf}{0.95}
+\caption{Dictionary metrics by mask family: effective rank and coherence (bulk),
+against coefficient amplification and Frobenius condition number (tail), with the
+$r^2$ ceiling marked. The bulk and tail panels do not rank the families the same
+way, which is the content of Proposition~\ref{prop:bulktail}.}
+\label{fig:f07}
+\end{figure}
+
+\subsection{A calibrated model of realisation error}
+\label{sec:errmodel}
+
+What does govern realisation error is the \emph{Frobenius condition number}
+$\kF = \|\Dd\|_F\|\Dd^{+}\|_F$, which is scale-invariant --- correctly, since a
+per-prompt-rescaled quantiser makes the error relative --- and tail-sensitive.
+Writing $\rho(\tau)$ for the reconstruction residual left by a solve regularised
+at tolerance $\tau$, the total realisation error at $b$ bits is
+\begin{equation}
+  \mathrm{err}(\tau) \;\simeq\;
+  \sqrt{\;\rho(\tau)^2 \;+\; \big(c\,\kF(\tau)/r\big)^2\;},
+  \qquad c \simeq 3.2\times10^{-4} \ \text{at}\ b=8,
+  \label{eq:errmodel}
+\end{equation}
+with $c \propto 2^{-b}$. Tested out of sample on 3240 configurations across five
+held-out splits --- by rank, by mask family, and by tolerance --- the model gives
+median absolute relative error $\le 10.9\%$ and log-correlation $0.998$--$1.000$.
+Against the alternatives it is decisive: in held-out log mean-squared error,
+$\kF$ scores $0.0038$ against $0.756$ for coefficient amplification alone and
+$1.54$ for dictionary gain alone, a factor of $199$. The bit-depth scaling
+$\mathrm{err}\propto2^{-b}$ holds to $1.3\%$.
+
+\begin{remark}[The quantiser convention decides which quantity governs]
+\label{rem:quantiser}
+Equation~\eqref{eq:errmodel} holds when the modulator's full scale is set per
+prompt, and also when a fixed range is \emph{sized to the dictionary} --- sizing a
+rail to the ensemble cancels dictionary gain exactly as a per-prompt gain does, so
+these are one design problem and not two. Under a genuinely \emph{absolute} rail,
+specified before the dictionary exists, the model fails ($\kF$ log-MSE $0.32$
+against $0.004$; log-correlation falls to $0.57$--$0.74$) because the dominant
+failure is no longer quantisation but \textbf{clipping}: up to $99.99\%$ of DAC
+words saturate and the error stops improving with bit depth (scaling exponent
+$0.20$ against $1.01$). In that regime the scale-dependent quantity returns, but
+as a feasibility \emph{constraint} $\max_p|m_p| \le \text{rail}$ rather than as a
+cost. Which regime applies is a hardware question this paper cannot settle, and
+any precision specification quoted from here must state it.
+\end{remark}
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{fig16_error_model.pdf}{0.95}
+\caption{The calibrated realisation-error model. Predicted versus measured error
+across mask families, ranks and tolerances; competing predictors; and the
+breakdown of the model under an absolute modulator rail, where clipping rather
+than quantisation dominates.}
+\label{fig:f16}
+\end{figure}
+
+\subsection{Reconciling two reported amplification figures}
+\label{sec:amprec}
+
+Two passes of this programme reported $\|m\|/\|S\|$ at $r = 32$ differing by a
+factor of $\sim\!25$, and an earlier version of this paper listed the discrepancy
+as unresolved. It is resolved, and the mechanism is instructive. One pass solved
+in complex64, whose rank-revealing tolerance is
+$\max(\text{shape})\cdot\varepsilon \approx 1.22\times10^{-4}$; the other in
+float64, tolerance $\approx 2\times10^{-13}$. At $r = 16$ the dictionary's true
+condition number is $83$, below both tolerances, so the two agree exactly
+($159.3$ versus $157.6$). At $r = 32$ the true condition number is
+$7.5\times10^{5}$, \emph{above} the float32 tolerance, so that pass silently
+truncated the ill-conditioned directions --- its reported condition number of
+$7915$ is saturated against the $8192$ ceiling its own tolerance imposes.
+
+The two numbers were never in conflict; they are two points on a curve. Which is
+the point of \S\ref{sec:regularised}.
+
+%=======================================================================
+\section{Writing the state}
+\label{sec:writing}
+
+\subsection{Real context states are highly compressible}
+\label{sec:compress}
+
+For $S = \sum_j \phi(k_j)v_j^{\!\top}$ with $\phi(k)$ and $v$ independent, a short
+calculation gives $\operatorname{Cov}(\operatorname{vec}S) = \Sigma_v \otimes
+\Sigma_\phi$, so the spectrum of the context state is the \emph{outer product} of
+the two marginal spectra and its effective rank is the product of their
+participation ratios. We verify this numerically (relative rank error
+$0.000$--$0.043$), which makes the required $m$ dimension predictable from two
+measurable quantities.
+
+On real activations --- GPT-2 small over wikitext-103 --- the states are
+\emph{more} compressible than any synthetic ensemble we constructed:
+$M_{99}/r^2 = 0.452 \to 0.314$ and $M_{90}/r^2 = 0.073 \to 0.034$ as $r$ goes
+$16 \to 32$, with debiased effective rank $14.0$ and $21.3$. Compressibility
+improves with $r$ on both metrics, which is the trend any scaling argument needs.
+Per layer, $M_{99}/r^2$ runs $0.541$ at layer 0, dips to $0.278$ at layers 2--3,
+and rises to $0.590$ at layer 11; the spread across heads is wide ($0.137$ to
+$0.840$), so per-head reporting is necessary.
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{fig09_compressibility.pdf}{0.95}
+\caption{Compressibility of real GPT-2 context
+states against synthetic ensembles, with the Kronecker prediction overlaid.}
+\label{fig:f09}
+\end{figure}
+
+\subsection{The additive writer exists in closed form}
+\label{sec:writer}
+
+Because $\operatorname{span}\{S_p\}$ is the whole matrix space, every context
+state has an exact coefficient vector $m = \Dd^{+}\operatorname{vec}S$. And
+because $\Dd^{+}$ is linear while $\operatorname{vec}S_t = \sum_j
+\operatorname{vec}s_j$,
+\begin{equation}
+  m_t \;=\; \Dd^{+}\operatorname{vec}S_t \;=\; \sum_j \Dd^{+}\operatorname{vec}s_j
+        \;=\; \sum_j g(z_j),
+  \qquad
+  g(z) = \Dd^{+}\operatorname{vec}\!\big(\phi(W_k z)(W_v z)^{\!\top}\big),
+  \label{eq:closedform}
+\end{equation}
+which is \textbf{exactly the additive rule the architecture requires}, in closed
+form. Measured on the physical dictionaries, the additive reconstruction error is
+$6.4\times10^{-15}$ ($r = 16$) and $8.7\times10^{-12}$ ($r = 32$) on task-trained
+masks. Exactness follows from the span and so is independent of prompt statistics.
+
+A \emph{learned} writer fails badly on the same targets: an MLP trained through
+the summed loss reaches only $0.74$--$0.93$ relative error, and neither better
+conditioning, nor joint training, nor a learned forgetting gate improves it
+materially. The gap between $10^{-15}$ and $10^{-1}$ is a \emph{learnability}
+gap, not a structural one: supervision reaches $g$ only through $\sum_j$, giving
+prompt-level gradients for a high-dimensional output whose target has very large
+dynamic range.
+
+\subsection{Regularising the solve removes the \texorpdfstring{$r=32$}{r=32} obstruction}
+\label{sec:regularised}
+
+The closed-form $m$ must still be physically written, and at $r = 32$ the exact
+solution is not writable: 8-bit realisation error is $84.0$ on task-trained masks.
+An earlier version of this paper stopped there and concluded that $r = 32$ was not
+shown to work.
+
+That conclusion was an artefact of solving at machine precision. Exact
+reconstruction is not required, and Eq.~\eqref{eq:errmodel} says why relaxing it
+helps so much: the residual term grows slowly as ill-conditioned directions are
+discarded, while the $\kF$ term falls fast. Sweeping the solve tolerance
+therefore has an interior optimum, which the earlier work never evaluated.
+
+\begin{table}[h]
+\centering\small
+\caption{Regularised writer. Minimum over solve tolerance of the 8-bit
+realisation error, against the machine-precision value the earlier version
+reported. Geometric mean over 5 seeds, $T = 64$, 60 prompts per cell.}
+\label{tab:regularised}
+\begin{tabular}{llrrrr}
+\toprule
+$r$ & masks & best $\tau$ & residual & \textbf{8-bit (regularised)} & 8-bit (machine prec.) \\
+\midrule
+16 & task-trained & --- & $6\times10^{-15}$ & \textbf{0.0294} & 0.0295 \\
+16 & random       & --- & $3\times10^{-15}$ & \textbf{0.0072} & 0.0072 \\
+16 & optimised    & --- & $3\times10^{-15}$ & \textbf{0.0052} & 0.0052 \\
+\midrule
+32 & task-trained & $3\times10^{-3}$ & 0.534 & \textbf{0.548} & 84.0 \\
+32 & random       & $3\times10^{-3}$ & 0.121 & \textbf{0.221} & 9.10 \\
+32 & \textbf{optimised} & $3\times10^{-3}$ & \textbf{0.053} & \textbf{0.124\,[0.111,0.139]} & 0.188 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three things follow.
+
+\textbf{$r = 32$ is writable.} Two of three families clear a $0.5$ criterion, the
+best at $0.124$ for a $5.3\%$ reconstruction residual. Nothing at $r = 16$ moves,
+because there the dictionary is well enough conditioned that no truncation occurs
+below $\tau = 10^{-2}$ --- so no previously published $r = 16$ number changes.
+
+\textbf{Additivity survives regularisation.} $\Dd^{+}_\tau$ is still linear, so
+Eq.~\eqref{eq:closedform} still holds; measured deviation between the direct and
+per-token-summed paths is $1.7\times10^{-13}$. This is verified rather than
+assumed, and it matters, because a regularisation that broke additivity would
+cost the architecture its $O(1)$ state update.
+
+\textbf{Tikhonov is marginally better and smooth.} Replacing hard truncation with
+$\Dd^{+}_\mu = (\Dd^{H}\Dd + \mu I)^{-1}\Dd^{H}$ gives $0.478 / 0.206 / 0.110$
+across the three families, a $7$--$13\%$ improvement, while being differentiable
+in $\mu$.
+
+Conditioning still matters, but as one of two factors rather than as the whole
+story: at matched tolerance and precision the optimised dictionary reaches
+amplification $3218$ at $r = 32$ against the task-trained stack's
+$1.6\times10^{5}$, a $50\times$ gain --- yet still $18\times$ above the $r = 16$
+range of $142$--$178$. \textbf{$r = 32$ becomes usable through conditioning and
+regularisation together, and through neither alone.}
+
+Real GPT-2 context states behave the same as synthetic ones here
+($0.516 / 0.220 / 0.124$), which is worth stating because their much lower
+effective rank might have been expected to make truncation cheaper. It does not.
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{fig15_tolerance_sweep.pdf}{0.95}
+\caption{The regularised writer. Reconstruction residual, quantisation error and
+their combination versus solve tolerance, per mask family, at $r = 16$ and
+$r = 32$; the interior optimum; and hard truncation against Tikhonov.}
+\label{fig:f15}
+\end{figure}
+
+\subsection{Optical throughput is a separate axis, and it is unmodelled}
+\label{sec:throughput}
+
+The mask families differ by $4.7\times$ in the fraction of modal energy their
+$B$ stack delivers to the modulator cells (Table~\ref{tab:conditioning}, last
+column). The best-writability family is also the lowest-throughput one: the
+optimised stack delivers $0.160$ against the task-trained stack's $0.741$.
+
+Two things must be said plainly. First, this is not a contradiction of
+\S\ref{sec:errmodel} --- realisation error is scale-invariant under a
+dictionary-referenced quantiser, so throughput and writability are
+\emph{orthogonal} axes rather than a trade-off within one metric. Second, the
+mask-optimisation objective was scale-invariant, which means the optimiser could
+improve coherence by scattering optical energy out of the signal subspace at zero
+cost in its own objective --- and this simulation, being lossless by
+construction, charged nothing for it.
+
+We therefore report throughput as a diagnostic and \textbf{decline to convert it
+into a verdict}. Whether a $4.7\times$ throughput reduction is affordable depends
+on a link budget --- detector NEP, source power, insertion loss --- that this
+programme has not built. Statements of the form ``design X is infeasible'' are
+not available from these data and are not made.
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{fig17_throughput_conditioning.pdf}{0.9}
+\caption{Optical throughput against dictionary conditioning, by mask family and
+rank. The two axes are orthogonal; the best-conditioned families are the lossiest.}
+\label{fig:f17}
+\end{figure}
+
+%=======================================================================
+\section{The trained path: reachability, not precision}
+\label{sec:poc}
+
+Everything above concerns \emph{compiling} a specified operator into the plane.
+The alternative is to never specify one --- to train $m$, the readout and the
+masks jointly with the wave physics in the loop. Conditioning cannot bind there,
+because no inverse is taken. Something else does.
+
+\subsection{Task and baselines}
+
+The task presents $K$ key--value pairs drawn from $V$ values, then a query, and
+asks for the matching value. A fresh random assignment is drawn every episode, so
+memorisation is impossible and a fixed classifier is capped at $1/V$. Training is
+physics-in-the-loop through the differentiable propagation model, with the
+programmable-plane constraints applied during training rather than after.
+
+Baselines: no context state; an unconstrained full $r\times r$ state; the
+factored optical model swept over $M$; and a digital model with the same
+addressable-coefficient count, which isolates what the \emph{optics} costs from
+what the \emph{factorisation} costs.
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{V5_associative_memory.pdf}{0.98}
+\caption{The associative-recall protocol. Key--value pairs are compiled into $m_{\mathrm{prompt}}$; a query is then presented and the retrieved value read at the detector.}
+\label{fig:v5}
+\end{figure}
+
+\subsection{At \texorpdfstring{$K=8$}{K=8} the mechanism works, and the task saturates}
+
+At $r = 16$, $M = 64$, $K = 8$ --- a $4\times$ compression of the addressable
+coefficient count --- the optical model reaches $0.9985\,[0.9962,0.9994]$
+accuracy (logit interval) and $0.997$ joint accuracy on the paired test. Six-bit
+plane precision gives $0.992$; 5\% write error costs nothing ($0.999$);
+phase-only control does not suffice ($0.805$), so complex control is a
+load-bearing hardware assumption. The no-state control sits at
+$0.129\,[0.121,0.138]$ against a chance level of $0.125$. The digital model of
+equal coefficient count scores $\approx0.9996$: \textbf{the optical
+implementation matches it and does not beat it.}
+
+\begin{remark}[This cell is saturated, and the comparison should not be leaned on]
+\label{rem:saturated}
+At $K = 8$ the task is far inside capacity. In the $r = 32$ sweep of
+\S\ref{sec:ksweep}, $90.6\%$ of $K=8$ runs land at \emph{exactly} $1.0000$ and
+every $M \ge 64$ cell is at ceiling. An earlier version of this paper leaned on a
+$K=8$ optical-versus-digital comparison; that comparison was made where both
+models are pinned at the top of the scale. Two further corrections to how it was
+reported: the $p = 0.194$ Welch test cited in support was optical against the
+\emph{full-state} baseline ($0.9985$ versus $0.9793$), not against the digital
+control; and the headline accuracy is a full-precision figure, not a 6-bit one.
+\end{remark}
+
+\subsection{Sweeping the number of bindings}
+\label{sec:ksweep}
+
+The context state $S = \sum_j\phi(k_j)v_j^{\!\top}$ has rank at most
+$\min(K,r)$, so $K = 8$ fills eight of the thirty-two directions available at
+$r = 32$. Sweeping $K$ instead of $M$ reaches the regime the earlier work never
+tested. Held-out accuracy at 8 bits, digital / optical, at $r = 32$:
+
+\begin{table}[h]
+\centering\small
+\caption{End-to-end accuracy at $r = 32$, digital and optical at equal
+addressable-coefficient count, 5 seeds. $M = 1024$ is no compression;
+$M = 64$ is $16\times$.}
+\label{tab:ksweep}
+\begin{tabular}{lrrrrl}
+\toprule
+$K$ & chance & $M=64$ & $M=256$ & $M=1024$ & regime \\
+\midrule
+8   & 0.125  & 1.000 / 1.000 & 1.000 / 1.000 & 1.000 / 1.000 & ceiling \\
+16  & 0.0625 & \textbf{0.964 / 0.666} & 0.960 / 0.836 & 0.945 / 0.932 & \textbf{informative} \\
+32  & 0.0313 & 0.193 / 0.140 & 0.327 / 0.191 & 0.330 / 0.267 & informative \\
+64  & 0.0156 & 0.016 / 0.022 & 0.019 / 0.033 & 0.019 / 0.041 & floor \\
+128 & 0.0078 & 0.008 / 0.007 & 0.009 / 0.008 & 0.008 / 0.009 & floor \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Of the forty cells, nineteen ($47.5\%$) are informative; the rest are pinned at
+ceiling or at chance and are labelled as such in the released data, because a
+cell at chance can show the optical path ``beating'' the digital one purely as
+noise. At $K \ge 64$ \emph{both} pathways fail --- $64$ bindings cannot live in a
+rank-$32$ state --- so nothing about optics is readable there.
+
+Two conclusions from the informative middle.
+
+\textbf{The optical path loses to a digital model of equal coefficient count, and
+loses most where compression is greatest.} At $K = 16$ the gap runs $0.298$ at
+$M = 64$, $0.124$ at $M = 256$, and $0.012$ at $M = 1024$. It closes only as the
+compression the architecture exists to provide is surrendered. A digital model
+with $M$ coefficients chooses its own $M$ basis operators; the optical model is
+restricted to superpixel groupings of the fixed physical dictionary, and that
+restriction is what costs.
+
+\textbf{The limiter is not write precision.} Optical accuracy is flat in bit
+depth: $0.3245 / 0.3263 / 0.3287$ at 8 bits, 6 bits and unquantised for
+$(K,M) = (16,16)$, and $0.666 / 0.656 / 0.668$ at $M = 64$. The unquantised
+optical path is just as bad. No improvement in the modulator recovers these cells.
+
+This is the second constraint of \S\ref{sec:twopaths}, and it is a different
+animal from the first. \S\ref{sec:regularised} concerns writing a target
+\emph{accurately} into a given dictionary; \S\ref{sec:ksweep} says that at
+$K = 16$, $M = 64$ the target is \textbf{not reachable at all}, however precisely
+it is written. The paper must keep these apart and so must any reader.
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{fig18_K_sweep.pdf}{0.95}
+\caption{End-to-end accuracy versus number of bindings $K$ at $r = 32$, optical
+against digital at equal addressable-coefficient count, per $M$; ceiling and floor
+regions shaded; and the bit-depth panel showing the gap is independent of write
+precision.}
+\label{fig:f18}
+\end{figure}
+
+%=======================================================================
+\section{Resource accounting}
+\label{sec:resources}
+
+The stored state is small and context-independent. Using the measured
+real-activation compressibility of \S\ref{sec:compress}
+($M_{90}/r^2 = 0.034$ at $r = 32$), the state is $M_{90}\approx35$ coefficients,
+$\approx70$ real numbers. Frequency generation is one carrier
+(\S\ref{sec:onecarrier}). The fixed masks are permanent and free at inference.
+
+\begin{remark}[A superseded state size]
+An earlier version quoted $\approx788$ numbers at $r = 32$. That figure was
+computed from a \emph{synthetic} ensemble's $M_{90} = 394$, superseded by the
+real-activation measurement, which is an order of magnitude smaller. The earlier
+figure understated the architecture's own compression result.
+\end{remark}
+
+The dominant cost is electronic and it is not small. Each block requires
+optical-to-electronic-to-optical conversion for the nonlinearity: \textbf{2 per
+token per block, 28 for a 14-block model}. Insertion loss is \emph{not} measured
+--- the simulation is lossless by construction --- so no end-to-end energy figure
+is given, and none should be inferred. \S\ref{sec:throughput} reports the
+throughput proxy that a loss model would need as an input.
+
+\subsection{State storage and state update are different costs}
+\label{sec:writercost}
+
+The optical memory is compact; the electronics that computes what to write into
+it is not. Storage is $O(M)$ and context-independent. But the closed-form writer
+evaluates $g(z) = \Dd^{+}\operatorname{vec}[\phi(W_k z)(W_v z)^{\!\top}]$ per
+token, and $\Dd^{+}$ is an $M_{\mathrm{cell}} \times r^2$ dense operator:
+$262{,}144$ multiply--accumulates at $r = 16$ and $1{,}048{,}576$ at $r = 32$,
+against $d_kd_v = 8192$ for a linear-attention state update. At $r = 32$ the
+writer costs \textbf{128 times a linear-attention state update}, and it is
+electronic.
+
+A compact optical state does not imply a cheap system: the state is orders of
+magnitude smaller than an explicit key--value cache while the update that
+produces it is two orders of magnitude more expensive than the recurrence it
+replaces. Whether the $\Dd^{+}$ multiply admits a structured factorisation --- it
+is a fixed bilinear map, and is therefore itself a candidate for a second
+diffractive stack --- is unexamined and would change this row substantially.
+
+We state plainly: this work does not demonstrate an energy or latency advantage.
+
+\FloatBarrier
+
+%=======================================================================
+\section{What was withdrawn, and what replaced it}
+\label{sec:withdrawn}
+
+This programme ran in four rounds and corrected itself repeatedly. Superseded
+values are recorded rather than overwritten.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Claims withdrawn or corrected across the programme.}
+\label{tab:withdrawn}
+\begin{tabular}{p{0.31\linewidth}p{0.14\linewidth}p{0.47\linewidth}}
+\toprule
+claim & status & why \\
+\midrule
+8-bit realisation error 5307\% at $r=32$ & withdrawn $\to$ 119\% & an ill-conditioned direct solve inflated it $\sim45\times$; a rank-truncated pseudo-inverse on the same optics gives 119\% \\
+``the factored model beats an unconstrained full-state baseline'' & withdrawn & the baseline was under-trained; properly tuned it reaches $0.9793$, Welch $p = 0.194$ \\
+``the additive writer fails structurally'' & withdrawn & the closed form of Eq.~\eqref{eq:closedform} is exact to $10^{-15}$; the earlier result measured an MLP learnability failure \\
+``the amplification discrepancy is explained by the target distribution'' & wrong & it is a float32 versus float64 pseudo-inverse tolerance (\S\ref{sec:amprec}) \\
+``$r = 32$ is not shown to work'' & withdrawn & an artefact of solving at machine precision; regularised, $0.124$ (\S\ref{sec:regularised}) \\
+``conditioning is the single binding constraint'' & \textbf{narrowed} & true for the compiled path only; the trained path is limited by reachability and is precision-independent (\S\ref{sec:ksweep}) \\
+optimised-stack conditioning table & corrected & was a mean over three coherence weights, describing no real stack, and was computed at a coarse grid that agrees on bulk and differs $237\%$ on tail \\
+state size $\approx788$ numbers at $r = 32$ & corrected $\to\approx70$ & computed from a superseded synthetic ensemble \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+%=======================================================================
+\section{Limitations, and what this work does not show}
+\label{sec:limits}
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+  \item \textbf{The $r = 16$ binding sweep has not been run, and it is the
+        decisive missing measurement.} \S\ref{sec:ksweep} establishes at
+        $r = 32$ that the optical path loses to an equal-coefficient digital
+        model once the task leaves the ceiling. The headline
+        proof-of-concept of \S\ref{sec:poc} is at $r = 16$, $K = 8$ --- a
+        saturated cell. Whether it survives $K = 16$ at $r = 16$ is unmeasured.
+        \emph{If it does not, \S\ref{sec:poc}'s claim of parity with a digital
+        model does not stand.}
+  \item \textbf{No mask-design rule is claimed.} Two attempts to optimise masks
+        against realisability rather than against bulk metrics were run and both
+        are reported as mis-specified rather than as results: one optimised a
+        scale-dependent quantity where the error is scale-invariant, the other
+        used a fixed regularisation whose objective is blind to singular values
+        below $\sqrt{\mu}$ --- $3.9\%$ of the spectrum at $r = 32$. Neither
+        run's masks were retained, so neither can be re-evaluated. The design
+        rule these experiments were meant to establish is \textbf{not
+        established}, and \S\ref{sec:errmodel} should be read as a diagnostic
+        that predicts realisability, not as a demonstrated method for improving it.
+  \item \textbf{No language-model result.} Compressibility is measured on real
+        GPT-2 activations, but no model was trained or distilled into this
+        architecture, and no perplexity or long-context retrieval number exists.
+  \item \textbf{No fabrication, and no loss model.} Simulation is lossless;
+        insertion loss, mutual coupling, thermal drift and fabrication tolerance
+        are unmeasured. \S\ref{sec:throughput} gives a throughput proxy and
+        explicitly declines to draw feasibility conclusions from it.
+  \item \textbf{The nonlinearity is assumed.} It is counted but not designed, and
+        at 28 conversions per token it may dominate everything else.
+  \item \textbf{The quantiser convention is a hardware assumption, not a
+        formatting detail.} Remark~\ref{rem:quantiser}: under an absolute
+        modulator rail the governing law changes and clipping dominates. Every
+        precision figure here assumes a dictionary-referenced full scale.
+  \item \textbf{Regularisation costs reconstruction fidelity, and the downstream
+        effect is unmeasured.} The $r = 32$ result is $0.124$ error at a $5.3\%$
+        residual. What a $5.3\%$ operator residual does to end-to-end model
+        quality is not known, because no model-level evaluation exists.
+  \item \textbf{Statistics.} Round-one experiments are single runs; later
+        experiments carry $\ge5$ seeds and intervals. Where a number appears
+        without an interval it has not been repeated. Intervals on bounded
+        quantities are logit intervals.
+  \item \textbf{Oblique routing is not tested}, and figures~\ref{fig:a1}
+        and \ref{fig:a3} are conceptual illustrations made with a generative
+        image tool, schematic and not to scale. All quantitative figures are
+        plotted directly from recorded experiment output.
+\end{enumerate}
+
+\FloatBarrier
+
+%=======================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Hosting attention in a diffractive processor admits two routes. Making tokens
+interfere gives pair-resolved attention and a detector--time scaling law that
+makes one-shot operation unaffordable~\citep{zareii2026limits}. Storing the
+content-dependence in a single programmable plane avoids that entirely --- no pair
+addressing, no comb, no cross-frequency overlap, one carrier.
+
+Where the difficulty moves to is the finding, and it moves to two places rather
+than one.
+
+If the plane's coefficients are \emph{compiled} from a specified operator, the
+constraint is conditioning, and it is removable. The physical dictionary is
+coherent at $0.94$ and an exact solve demands coefficients $10^{5}$ times the
+operator norm --- but exactness is not required. Regularising the solve trades a
+$5.3\%$ reconstruction residual for a usable $r = 32$: 8-bit realisation error
+falls from $84.0$ to $0.124$, the per-token additive structure survives exactly,
+and nothing at $r = 16$ changes. An earlier version of this work reported $r = 32$
+as unwritable; that was an artefact of evaluating the solve at machine precision,
+and correcting it is the most consequential change in this revision.
+
+If the coefficients are instead \emph{trained} with the physics in the loop, the
+constraint is not conditioning but the reachable set of the plane at the
+compression actually used --- and unlike the first, it is not removable by better
+precision. Against a digital model of equal coefficient count the optical path
+loses $0.964$ to $0.666$ at $4\times$ compression, and the gap is unchanged from
+8 bits to unquantised.
+
+The practical consequence is narrower than the previous version claimed and, we
+think, more useful. For anyone building a reconfigurable diffractive processor:
+the metrics inherited from compressed sensing --- mutual coherence, effective rank
+--- are bulk, scale-invariant statistics, while realisability under a finite
+modulator is a tail property governed by the Frobenius condition number. The two
+do not rank designs the same way, and we were caught by this twice: once in the
+mask objective, once in the grid-resolution check used to validate it. What we do
+\emph{not} have is a mask-design method that reliably improves the right
+quantity; two attempts failed, for two different reasons, and are reported as
+such.
+
+What we also do not have is a language model, a loss budget, a demonstrated
+advantage, or the $r = 16$ binding sweep that decides whether the
+proof-of-concept's claim of parity with a digital model survives contact with a
+task that is not saturated. That last measurement is small, and it is the next
+one.
+
+%=======================================================================
+\section*{Data and code availability}
+
+Every number is traceable to a script, a CSV column and an engine source hash.
+The results index maps each figure and table entry to its source; superseded
+values are recorded rather than overwritten. Two experiments in the final round
+did not retain their optimised masks and are flagged as non-reproducible in the
+index.
+
+Code, data and the figure programme are at
+\url{https://github.com/MuhammadZareII/diffractive-attention}. The repository carries
+\texttt{verify/verify\_paper\_numbers.py}, which re-derives every headline
+number in this paper from the released CSVs and prints a pass/fail table; at the
+tagged release it reports 66 of 68 checks passing, 0 failing, and 2 marked
+\texttt{NOT\_IN\_CSV} (the writer MAC counts, which are stated analytically here
+and not emitted as a CSV column).
+
+\textbf{Two experiments are not reproducible.} \texttt{R12} and \texttt{R14}
+optimised phase masks through the angular spectrum method but never wrote the
+mask tensors to disk, so those stacks cannot be re-evaluated by anyone,
+including the author. Both directories carry a \texttt{NON\_REPRODUCIBLE.md}
+stating exactly what is missing and what would have to be re-run. Neither run
+supports a headline claim: both are reported in
+Section~\ref{sec:limits} as mis-specified. The reference rows they are compared
+against are loaded from \texttt{X3\_memory\_block/AB\_export.mat}, which is
+released and reproducible.
+
+\section*{Acknowledgements}
+\TODO{funding, facilities, discussions}
+
+%=======================================================================
+\appendix
+\section{Cross-frequency operator study}
+\label{app:crossfreq}
+
+This appendix contains the dispersion study summarised in
+\S\ref{sec:onecarrier}. None of it bears on the one-carrier architecture of this
+paper; it is retained because it constrains multiplexed variants and because it
+is the measurement that the companion paper's scaling law rests on.
+
+A fixed structure delays by a path length, not a phase, so it is not the same
+operator at every frequency. Writing $A(f) = U(f)\Mm(f)$ for the realised
+operator, the relevant object is the cross-frequency Gram matrix
+$G(f,g) = A(f)^{\dagger}A(g)$, and $G = I$ is an assumption, not a consequence of
+unitarity.
+
+Measured across three dispersion models and three mask families,
+\emph{uncompensated drift is severe}: off-diagonal mode mixing reaches
+$-4.26$\,dB at 3\% fractional bandwidth (K = 5, trained masks, path-delay
+dispersion) and $-0.67$\,dB under a resonant-cell model, with singular-value
+spread of 24--38\,dB. Against a $-30$\,dB criterion this fails comfortably.
+
+\emph{Full-matrix predistortion removes it exactly.} Solving
+$C(f) = \arg\min_C \|A(f)C - M_0\|_F$ and writing $C(f)z$ instead of $z$ gives a
+residual of $2.9\times10^{-16}$ to $4.4\times10^{-15}$ across all 108
+configurations --- machine precision --- at a detector-referred noise cost of
+$1.66$\,dB. Two qualifications matter. First, the residual carries no information
+because $A(f)$ is square and invertible; the figure of merit is the noise cost,
+and the gain spread of $C$ ($15.4\times \approx 23.7$\,dB) reads less favourably
+than the noise number. Second, \textbf{diagonal-only correction fails} --- residual
+up to $0.98$, off-diagonal mixing unchanged --- so the correction is a full $r^2$
+matrix per comb line, not a per-mode gain.
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{fig04_drift_components.pdf}{0.95}
+\caption{Decomposition of $G$ into global
+phase, per-mode phase, singular-value spread and off-diagonal mixing, versus
+fractional bandwidth, per dispersion model.}
+\label{fig:f04}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{fig05_predistortion.pdf}{0.95}
+\caption{Predistortion: full-matrix correction
+reaches machine precision; diagonal-only correction does not.}
+\label{fig:f05}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\FIGBODY{A3_same_query_different_state.pdf}{0.98}
+\caption{What the demonstration tests. The apparatus is identical in both rows and the query is the same; only the programmable plane differs, and the retrieved value changes accordingly. Conceptual illustration, annotated deterministically; schematic, not to scale.}
+\label{fig:a3}
+\end{figure}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

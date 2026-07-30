@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <clipPath id="plot-clip">
+      <rect x="112" y="100" width="1042" height="610"/>
+    </clipPath>
+    <marker id="leader-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,4 L0,8 z" fill="#666666"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Times New Roman", Times, serif; fill: #151515; }
+    .tick-label { font-size: 15px; }
+    .major-grid { stroke: #DEDEDE; stroke-width: 0.85; }
+    .major-tick { stroke: #151515; stroke-width: 1.15; }
+    .minor-tick { stroke: #151515; stroke-width: 0.75; }
+    .axis { stroke: #151515; stroke-width: 1.4; fill: none; }
+    .legend-label { font-size: 16px; }
+    .marker-label { font-size: 16px; font-style: italic; font-weight: 600; }
+    .annotation { font-size: 16px; }
+  </style>
+
+  <rect width="1200" height="800" fill="white"/>
+
+  <!-- Title and run conditions -->
+  <text x="600" y="34" text-anchor="middle" font-size="23">
+    <tspan font-style="italic">D·T</tspan>
+    <tspan> ≳ C</tspan><tspan baseline-shift="sub" font-size="70%">geom</tspan>
+    <tspan> P√d</tspan><tspan baseline-shift="sub" font-size="70%">k</tspan>
+    <tspan> / (ε f</tspan><tspan baseline-shift="sub" font-size="70%">c</tspan><tspan>)</tspan>
+  </text>
+  <text x="1154" y="69" text-anchor="end" font-size="15" fill="#666666">
+    <tspan font-style="italic">N</tspan>=8192, 
+    <tspan font-style="italic">d</tspan><tspan baseline-shift="sub" font-size="70%">k</tspan>=64,
+    ε=0.05 rad, Φ<tspan baseline-shift="sub" font-size="70%">eff</tspan>=Φ
+  </text>
+
+  <!-- Slow region and log grid -->
+  <rect x="112" y="100" width="1042" height="342.49" fill="#F1F1F1"/>
+  <line x1="252.71" y1="100" x2="252.71" y2="710" class="major-grid"/><line x1="454.02" y1="100" x2="454.02" y2="710" class="major-grid"/><line x1="655.33" y1="100" x2="655.33" y2="710" class="major-grid"/><line x1="856.64" y1="100" x2="856.64" y2="710" class="major-grid"/><line x1="1057.95" y1="100" x2="1057.95" y2="710" class="major-grid"/><line x1="112" y1="710.00" x2="1154" y2="710.00" class="major-grid"/><line x1="112" y1="654.55" x2="1154" y2="654.55" class="major-grid"/><line x1="112" y1="599.09" x2="1154" y2="599.09" class="major-grid"/><line x1="112" y1="543.64" x2="1154" y2="543.64" class="major-grid"/><line x1="112" y1="488.18" x2="1154" y2="488.18" class="major-grid"/><line x1="112" y1="432.73" x2="1154" y2="432.73" class="major-grid"/><line x1="112" y1="377.27" x2="1154" y2="377.27" class="major-grid"/><line x1="112" y1="321.82" x2="1154" y2="321.82" class="major-grid"/><line x1="112" y1="266.36" x2="1154" y2="266.36" class="major-grid"/><line x1="112" y1="210.91" x2="1154" y2="210.91" class="major-grid"/><line x1="112" y1="155.45" x2="1154" y2="155.45" class="major-grid"/><line x1="112" y1="100.00" x2="1154" y2="100.00" class="major-grid"/>
+  <rect x="112" y="100" width="1042" height="610" class="axis"/>
+  <line x1="252.71" y1="100" x2="252.71" y2="108" class="major-tick"/>
+    <line x1="252.71" y1="710" x2="252.71" y2="702" class="major-tick"/><line x1="454.02" y1="100" x2="454.02" y2="108" class="major-tick"/>
+    <line x1="454.02" y1="710" x2="454.02" y2="702" class="major-tick"/><line x1="655.33" y1="100" x2="655.33" y2="108" class="major-tick"/>
+    <line x1="655.33" y1="710" x2="655.33" y2="702" class="major-tick"/><line x1="856.64" y1="100" x2="856.64" y2="108" class="major-tick"/>
+    <line x1="856.64" y1="710" x2="856.64" y2="702" class="major-tick"/><line x1="1057.95" y1="100" x2="1057.95" y2="108" class="major-tick"/>
+    <line x1="1057.95" y1="710" x2="1057.95" y2="702" class="major-tick"/><line x1="147.45" y1="100" x2="147.45" y2="104" class="minor-tick"/>
+      <line x1="147.45" y1="710" x2="147.45" y2="706" class="minor-tick"/><line x1="172.60" y1="100" x2="172.60" y2="104" class="minor-tick"/>
+      <line x1="172.60" y1="710" x2="172.60" y2="706" class="minor-tick"/><line x1="192.11" y1="100" x2="192.11" y2="104" class="minor-tick"/>
+      <line x1="192.11" y1="710" x2="192.11" y2="706" class="minor-tick"/><line x1="208.05" y1="100" x2="208.05" y2="104" class="minor-tick"/>
+      <line x1="208.05" y1="710" x2="208.05" y2="706" class="minor-tick"/><line x1="221.53" y1="100" x2="221.53" y2="104" class="minor-tick"/>
+      <line x1="221.53" y1="710" x2="221.53" y2="706" class="minor-tick"/><line x1="233.20" y1="100" x2="233.20" y2="104" class="minor-tick"/>
+      <line x1="233.20" y1="710" x2="233.20" y2="706" class="minor-tick"/><line x1="243.50" y1="100" x2="243.50" y2="104" class="minor-tick"/>
+      <line x1="243.50" y1="710" x2="243.50" y2="706" class="minor-tick"/><line x1="313.31" y1="100" x2="313.31" y2="104" class="minor-tick"/>
+      <line x1="313.31" y1="710" x2="313.31" y2="706" class="minor-tick"/><line x1="348.76" y1="100" x2="348.76" y2="104" class="minor-tick"/>
+      <line x1="348.76" y1="710" x2="348.76" y2="706" class="minor-tick"/><line x1="373.91" y1="100" x2="373.91" y2="104" class="minor-tick"/>
+      <line x1="373.91" y1="710" x2="373.91" y2="706" class="minor-tick"/><line x1="393.42" y1="100" x2="393.42" y2="104" class="minor-tick"/>
+      <line x1="393.42" y1="710" x2="393.42" y2="706" class="minor-tick"/><line x1="409.36" y1="100" x2="409.36" y2="104" class="minor-tick"/>
+      <line x1="409.36" y1="710" x2="409.36" y2="706" class="minor-tick"/><line x1="422.84" y1="100" x2="422.84" y2="104" class="minor-tick"/>
+      <line x1="422.84" y1="710" x2="422.84" y2="706" class="minor-tick"/><line x1="434.51" y1="100" x2="434.51" y2="104" class="minor-tick"/>
+      <line x1="434.51" y1="710" x2="434.51" y2="706" class="minor-tick"/><line x1="444.81" y1="100" x2="444.81" y2="104" class="minor-tick"/>
+      <line x1="444.81" y1="710" x2="444.81" y2="706" class="minor-tick"/><line x1="514.62" y1="100" x2="514.62" y2="104" class="minor-tick"/>
+      <line x1="514.62" y1="710" x2="514.62" y2="706" class="minor-tick"/><line x1="550.07" y1="100" x2="550.07" y2="104" class="minor-tick"/>
+      <line x1="550.07" y1="710" x2="550.07" y2="706" class="minor-tick"/><line x1="575.22" y1="100" x2="575.22" y2="104" class="minor-tick"/>
+      <line x1="575.22" y1="710" x2="575.22" y2="706" class="minor-tick"/><line x1="594.73" y1="100" x2="594.73" y2="104" class="minor-tick"/>
+      <line x1="594.73" y1="710" x2="594.73" y2="706" class="minor-tick"/><line x1="610.67" y1="100" x2="610.67" y2="104" class="minor-tick"/>
+      <line x1="610.67" y1="710" x2="610.67" y2="706" class="minor-tick"/><line x1="624.15" y1="100" x2="624.15" y2="104" class="minor-tick"/>
+      <line x1="624.15" y1="710" x2="624.15" y2="706" class="minor-tick"/><line x1="635.82" y1="100" x2="635.82" y2="104" class="minor-tick"/>
+      <line x1="635.82" y1="710" x2="635.82" y2="706" class="minor-tick"/><line x1="646.12" y1="100" x2="646.12" y2="104" class="minor-tick"/>
+      <line x1="646.12" y1="710" x2="646.12" y2="706" class="minor-tick"/><line x1="715.93" y1="100" x2="715.93" y2="104" class="minor-tick"/>
+      <line x1="715.93" y1="710" x2="715.93" y2="706" class="minor-tick"/><line x1="751.38" y1="100" x2="751.38" y2="104" class="minor-tick"/>
+      <line x1="751.38" y1="710" x2="751.38" y2="706" class="minor-tick"/><line x1="776.53" y1="100" x2="776.53" y2="104" class="minor-tick"/>
+      <line x1="776.53" y1="710" x2="776.53" y2="706" class="minor-tick"/><line x1="796.04" y1="100" x2="796.04" y2="104" class="minor-tick"/>
+      <line x1="796.04" y1="710" x2="796.04" y2="706" class="minor-tick"/><line x1="811.98" y1="100" x2="811.98" y2="104" class="minor-tick"/>
+      <line x1="811.98" y1="710" x2="811.98" y2="706" class="minor-tick"/><line x1="825.46" y1="100" x2="825.46" y2="104" class="minor-tick"/>
+      <line x1="825.46" y1="710" x2="825.46" y2="706" class="minor-tick"/><line x1="837.13" y1="100" x2="837.13" y2="104" class="minor-tick"/>
+      <line x1="837.13" y1="710" x2="837.13" y2="706" class="minor-tick"/><line x1="847.43" y1="100" x2="847.43" y2="104" class="minor-tick"/>
+      <line x1="847.43" y1="710" x2="847.43" y2="706" class="minor-tick"/><line x1="917.24" y1="100" x2="917.24" y2="104" class="minor-tick"/>
+      <line x1="917.24" y1="710" x2="917.24" y2="706" class="minor-tick"/><line x1="952.69" y1="100" x2="952.69" y2="104" class="minor-tick"/>
+      <line x1="952.69" y1="710" x2="952.69" y2="706" class="minor-tick"/><line x1="977.84" y1="100" x2="977.84" y2="104" class="minor-tick"/>
+      <line x1="977.84" y1="710" x2="977.84" y2="706" class="minor-tick"/><line x1="997.35" y1="100" x2="997.35" y2="104" class="minor-tick"/>
+      <line x1="997.35" y1="710" x2="997.35" y2="706" class="minor-tick"/><line x1="1013.29" y1="100" x2="1013.29" y2="104" class="minor-tick"/>
+      <line x1="1013.29" y1="710" x2="1013.29" y2="706" class="minor-tick"/><line x1="1026.77" y1="100" x2="1026.77" y2="104" class="minor-tick"/>
+      <line x1="1026.77" y1="710" x2="1026.77" y2="706" class="minor-tick"/><line x1="1038.44" y1="100" x2="1038.44" y2="104" class="minor-tick"/>
+      <line x1="1038.44" y1="710" x2="1038.44" y2="706" class="minor-tick"/><line x1="1048.74" y1="100" x2="1048.74" y2="104" class="minor-tick"/>
+      <line x1="1048.74" y1="710" x2="1048.74" y2="706" class="minor-tick"/><line x1="1118.55" y1="100" x2="1118.55" y2="104" class="minor-tick"/>
+      <line x1="1118.55" y1="710" x2="1118.55" y2="706" class="minor-tick"/><line x1="112" y1="710.00" x2="120" y2="710.00" class="major-tick"/>
+    <line x1="1154" y1="710.00" x2="1146" y2="710.00" class="major-tick"/><line x1="112" y1="654.55" x2="120" y2="654.55" class="major-tick"/>
+    <line x1="1154" y1="654.55" x2="1146" y2="654.55" class="major-tick"/><line x1="112" y1="599.09" x2="120" y2="599.09" class="major-tick"/>
+    <line x1="1154" y1="599.09" x2="1146" y2="599.09" class="major-tick"/><line x1="112" y1="543.64" x2="120" y2="543.64" class="major-tick"/>
+    <line x1="1154" y1="543.64" x2="1146" y2="543.64" class="major-tick"/><line x1="112" y1="488.18" x2="120" y2="488.18" class="major-tick"/>
+    <line x1="1154" y1="488.18" x2="1146" y2="488.18" class="major-tick"/><line x1="112" y1="432.73" x2="120" y2="432.73" class="major-tick"/>
+    <line x1="1154" y1="432.73" x2="1146" y2="432.73" class="major-tick"/><line x1="112" y1="377.27" x2="120" y2="377.27" class="major-tick"/>
+    <line x1="1154" y1="377.27" x2="1146" y2="377.27" class="major-tick"/><line x1="112" y1="321.82" x2="120" y2="321.82" class="major-tick"/>
+    <line x1="1154" y1="321.82" x2="1146" y2="321.82" class="major-tick"/><line x1="112" y1="266.36" x2="120" y2="266.36" class="major-tick"/>
+    <line x1="1154" y1="266.36" x2="1146" y2="266.36" class="major-tick"/><line x1="112" y1="210.91" x2="120" y2="210.91" class="major-tick"/>
+    <line x1="1154" y1="210.91" x2="1146" y2="210.91" class="major-tick"/><line x1="112" y1="155.45" x2="120" y2="155.45" class="major-tick"/>
+    <line x1="1154" y1="155.45" x2="1146" y2="155.45" class="major-tick"/><line x1="112" y1="100.00" x2="120" y2="100.00" class="major-tick"/>
+    <line x1="1154" y1="100.00" x2="1146" y2="100.00" class="major-tick"/><line x1="112" y1="693.31" x2="116" y2="693.31" class="minor-tick"/>
+      <line x1="1154" y1="693.31" x2="1150" y2="693.31" class="minor-tick"/><line x1="112" y1="683.54" x2="116" y2="683.54" class="minor-tick"/>
+      <line x1="1154" y1="683.54" x2="1150" y2="683.54" class="minor-tick"/><line x1="112" y1="676.61" x2="116" y2="676.61" class="minor-tick"/>
+      <line x1="1154" y1="676.61" x2="1150" y2="676.61" class="minor-tick"/><line x1="112" y1="671.24" x2="116" y2="671.24" class="minor-tick"/>
+      <line x1="1154" y1="671.24" x2="1150" y2="671.24" class="minor-tick"/><line x1="112" y1="666.85" x2="116" y2="666.85" class="minor-tick"/>
+      <line x1="1154" y1="666.85" x2="1150" y2="666.85" class="minor-tick"/><line x1="112" y1="663.14" x2="116" y2="663.14" class="minor-tick"/>
+      <line x1="1154" y1="663.14" x2="1150" y2="663.14" class="minor-tick"/><line x1="112" y1="659.92" x2="116" y2="659.92" class="minor-tick"/>
+      <line x1="1154" y1="659.92" x2="1150" y2="659.92" class="minor-tick"/><line x1="112" y1="657.08" x2="116" y2="657.08" class="minor-tick"/>
+      <line x1="1154" y1="657.08" x2="1150" y2="657.08" class="minor-tick"/><line x1="112" y1="637.85" x2="116" y2="637.85" class="minor-tick"/>
+      <line x1="1154" y1="637.85" x2="1150" y2="637.85" class="minor-tick"/><line x1="112" y1="628.09" x2="116" y2="628.09" class="minor-tick"/>
+      <line x1="1154" y1="628.09" x2="1150" y2="628.09" class="minor-tick"/><line x1="112" y1="621.16" x2="116" y2="621.16" class="minor-tick"/>
+      <line x1="1154" y1="621.16" x2="1150" y2="621.16" class="minor-tick"/><line x1="112" y1="615.78" x2="116" y2="615.78" class="minor-tick"/>
+      <line x1="1154" y1="615.78" x2="1150" y2="615.78" class="minor-tick"/><line x1="112" y1="611.39" x2="116" y2="611.39" class="minor-tick"/>
+      <line x1="1154" y1="611.39" x2="1150" y2="611.39" class="minor-tick"/><line x1="112" y1="607.68" x2="116" y2="607.68" class="minor-tick"/>
+      <line x1="1154" y1="607.68" x2="1150" y2="607.68" class="minor-tick"/><line x1="112" y1="604.47" x2="116" y2="604.47" class="minor-tick"/>
+      <line x1="1154" y1="604.47" x2="1150" y2="604.47" class="minor-tick"/><line x1="112" y1="601.63" x2="116" y2="601.63" class="minor-tick"/>
+      <line x1="1154" y1="601.63" x2="1150" y2="601.63" class="minor-tick"/><line x1="112" y1="582.40" x2="116" y2="582.40" class="minor-tick"/>
+      <line x1="1154" y1="582.40" x2="1150" y2="582.40" class="minor-tick"/><line x1="112" y1="572.63" x2="116" y2="572.63" class="minor-tick"/>
+      <line x1="1154" y1="572.63" x2="1150" y2="572.63" class="minor-tick"/><line x1="112" y1="565.70" x2="116" y2="565.70" class="minor-tick"/>
+      <line x1="1154" y1="565.70" x2="1150" y2="565.70" class="minor-tick"/><line x1="112" y1="560.33" x2="116" y2="560.33" class="minor-tick"/>
+      <line x1="1154" y1="560.33" x2="1150" y2="560.33" class="minor-tick"/><line x1="112" y1="555.94" x2="116" y2="555.94" class="minor-tick"/>
+      <line x1="1154" y1="555.94" x2="1150" y2="555.94" class="minor-tick"/><line x1="112" y1="552.23" x2="116" y2="552.23" class="minor-tick"/>
+      <line x1="1154" y1="552.23" x2="1150" y2="552.23" class="minor-tick"/><line x1="112" y1="549.01" x2="116" y2="549.01" class="minor-tick"/>
+      <line x1="1154" y1="549.01" x2="1150" y2="549.01" class="minor-tick"/><line x1="112" y1="546.17" x2="116" y2="546.17" class="minor-tick"/>
+      <line x1="1154" y1="546.17" x2="1150" y2="546.17" class="minor-tick"/><line x1="112" y1="526.94" x2="116" y2="526.94" class="minor-tick"/>
+      <line x1="1154" y1="526.94" x2="1150" y2="526.94" class="minor-tick"/><line x1="112" y1="517.18" x2="116" y2="517.18" class="minor-tick"/>
+      <line x1="1154" y1="517.18" x2="1150" y2="517.18" class="minor-tick"/><line x1="112" y1="510.25" x2="116" y2="510.25" class="minor-tick"/>
+      <line x1="1154" y1="510.25" x2="1150" y2="510.25" class="minor-tick"/><line x1="112" y1="504.88" x2="116" y2="504.88" class="minor-tick"/>
+      <line x1="1154" y1="504.88" x2="1150" y2="504.88" class="minor-tick"/><line x1="112" y1="500.48" x2="116" y2="500.48" class="minor-tick"/>
+      <line x1="1154" y1="500.48" x2="1150" y2="500.48" class="minor-tick"/><line x1="112" y1="496.77" x2="116" y2="496.77" class="minor-tick"/>
+      <line x1="1154" y1="496.77" x2="1150" y2="496.77" class="minor-tick"/><line x1="112" y1="493.56" x2="116" y2="493.56" class="minor-tick"/>
+      <line x1="1154" y1="493.56" x2="1150" y2="493.56" class="minor-tick"/><line x1="112" y1="490.72" x2="116" y2="490.72" class="minor-tick"/>
+      <line x1="1154" y1="490.72" x2="1150" y2="490.72" class="minor-tick"/><line x1="112" y1="471.49" x2="116" y2="471.49" class="minor-tick"/>
+      <line x1="1154" y1="471.49" x2="1150" y2="471.49" class="minor-tick"/><line x1="112" y1="461.72" x2="116" y2="461.72" class="minor-tick"/>
+      <line x1="1154" y1="461.72" x2="1150" y2="461.72" class="minor-tick"/><line x1="112" y1="454.79" x2="116" y2="454.79" class="minor-tick"/>
+      <line x1="1154" y1="454.79" x2="1150" y2="454.79" class="minor-tick"/><line x1="112" y1="449.42" x2="116" y2="449.42" class="minor-tick"/>
+      <line x1="1154" y1="449.42" x2="1150" y2="449.42" class="minor-tick"/><line x1="112" y1="445.03" x2="116" y2="445.03" class="minor-tick"/>
+      <line x1="1154" y1="445.03" x2="1150" y2="445.03" class="minor-tick"/><line x1="112" y1="441.32" x2="116" y2="441.32" class="minor-tick"/>
+      <line x1="1154" y1="441.32" x2="1150" y2="441.32" class="minor-tick"/><line x1="112" y1="438.10" x2="116" y2="438.10" class="minor-tick"/>
+      <line x1="1154" y1="438.10" x2="1150" y2="438.10" class="minor-tick"/><line x1="112" y1="435.26" x2="116" y2="435.26" class="minor-tick"/>
+      <line x1="1154" y1="435.26" x2="1150" y2="435.26" class="minor-tick"/><line x1="112" y1="416.03" x2="116" y2="416.03" class="minor-tick"/>
+      <line x1="1154" y1="416.03" x2="1150" y2="416.03" class="minor-tick"/><line x1="112" y1="406.27" x2="116" y2="406.27" class="minor-tick"/>
+      <line x1="1154" y1="406.27" x2="1150" y2="406.27" class="minor-tick"/><line x1="112" y1="399.34" x2="116" y2="399.34" class="minor-tick"/>
+      <line x1="1154" y1="399.34" x2="1150" y2="399.34" class="minor-tick"/><line x1="112" y1="393.97" x2="116" y2="393.97" class="minor-tick"/>
+      <line x1="1154" y1="393.97" x2="1150" y2="393.97" class="minor-tick"/><line x1="112" y1="389.58" x2="116" y2="389.58" class="minor-tick"/>
+      <line x1="1154" y1="389.58" x2="1150" y2="389.58" class="minor-tick"/><line x1="112" y1="385.86" x2="116" y2="385.86" class="minor-tick"/>
+      <line x1="1154" y1="385.86" x2="1150" y2="385.86" class="minor-tick"/><line x1="112" y1="382.65" x2="116" y2="382.65" class="minor-tick"/>
+      <line x1="1154" y1="382.65" x2="1150" y2="382.65" class="minor-tick"/><line x1="112" y1="379.81" x2="116" y2="379.81" class="minor-tick"/>
+      <line x1="1154" y1="379.81" x2="1150" y2="379.81" class="minor-tick"/><line x1="112" y1="360.58" x2="116" y2="360.58" class="minor-tick"/>
+      <line x1="1154" y1="360.58" x2="1150" y2="360.58" class="minor-tick"/><line x1="112" y1="350.81" x2="116" y2="350.81" class="minor-tick"/>
+      <line x1="1154" y1="350.81" x2="1150" y2="350.81" class="minor-tick"/><line x1="112" y1="343.89" x2="116" y2="343.89" class="minor-tick"/>
+      <line x1="1154" y1="343.89" x2="1150" y2="343.89" class="minor-tick"/><line x1="112" y1="338.51" x2="116" y2="338.51" class="minor-tick"/>
+      <line x1="1154" y1="338.51" x2="1150" y2="338.51" class="minor-tick"/><line x1="112" y1="334.12" x2="116" y2="334.12" class="minor-tick"/>
+      <line x1="1154" y1="334.12" x2="1150" y2="334.12" class="minor-tick"/><line x1="112" y1="330.41" x2="116" y2="330.41" class="minor-tick"/>
+      <line x1="1154" y1="330.41" x2="1150" y2="330.41" class="minor-tick"/><line x1="112" y1="327.19" x2="116" y2="327.19" class="minor-tick"/>
+      <line x1="1154" y1="327.19" x2="1150" y2="327.19" class="minor-tick"/><line x1="112" y1="324.36" x2="116" y2="324.36" class="minor-tick"/>
+      <line x1="1154" y1="324.36" x2="1150" y2="324.36" class="minor-tick"/><line x1="112" y1="305.12" x2="116" y2="305.12" class="minor-tick"/>
+      <line x1="1154" y1="305.12" x2="1150" y2="305.12" class="minor-tick"/><line x1="112" y1="295.36" x2="116" y2="295.36" class="minor-tick"/>
+      <line x1="1154" y1="295.36" x2="1150" y2="295.36" class="minor-tick"/><line x1="112" y1="288.43" x2="116" y2="288.43" class="minor-tick"/>
+      <line x1="1154" y1="288.43" x2="1150" y2="288.43" class="minor-tick"/><line x1="112" y1="283.06" x2="116" y2="283.06" class="minor-tick"/>
+      <line x1="1154" y1="283.06" x2="1150" y2="283.06" class="minor-tick"/><line x1="112" y1="278.67" x2="116" y2="278.67" class="minor-tick"/>
+      <line x1="1154" y1="278.67" x2="1150" y2="278.67" class="minor-tick"/><line x1="112" y1="274.95" x2="116" y2="274.95" class="minor-tick"/>
+      <line x1="1154" y1="274.95" x2="1150" y2="274.95" class="minor-tick"/><line x1="112" y1="271.74" x2="116" y2="271.74" class="minor-tick"/>
+      <line x1="1154" y1="271.74" x2="1150" y2="271.74" class="minor-tick"/><line x1="112" y1="268.90" x2="116" y2="268.90" class="minor-tick"/>
+      <line x1="1154" y1="268.90" x2="1150" y2="268.90" class="minor-tick"/><line x1="112" y1="249.67" x2="116" y2="249.67" class="minor-tick"/>
+      <line x1="1154" y1="249.67" x2="1150" y2="249.67" class="minor-tick"/><line x1="112" y1="239.91" x2="116" y2="239.91" class="minor-tick"/>
+      <line x1="1154" y1="239.91" x2="1150" y2="239.91" class="minor-tick"/><line x1="112" y1="232.98" x2="116" y2="232.98" class="minor-tick"/>
+      <line x1="1154" y1="232.98" x2="1150" y2="232.98" class="minor-tick"/><line x1="112" y1="227.60" x2="116" y2="227.60" class="minor-tick"/>
+      <line x1="1154" y1="227.60" x2="1150" y2="227.60" class="minor-tick"/><line x1="112" y1="223.21" x2="116" y2="223.21" class="minor-tick"/>
+      <line x1="1154" y1="223.21" x2="1150" y2="223.21" class="minor-tick"/><line x1="112" y1="219.50" x2="116" y2="219.50" class="minor-tick"/>
+      <line x1="1154" y1="219.50" x2="1150" y2="219.50" class="minor-tick"/><line x1="112" y1="216.28" x2="116" y2="216.28" class="minor-tick"/>
+      <line x1="1154" y1="216.28" x2="1150" y2="216.28" class="minor-tick"/><line x1="112" y1="213.45" x2="116" y2="213.45" class="minor-tick"/>
+      <line x1="1154" y1="213.45" x2="1150" y2="213.45" class="minor-tick"/><line x1="112" y1="194.22" x2="116" y2="194.22" class="minor-tick"/>
+      <line x1="1154" y1="194.22" x2="1150" y2="194.22" class="minor-tick"/><line x1="112" y1="184.45" x2="116" y2="184.45" class="minor-tick"/>
+      <line x1="1154" y1="184.45" x2="1150" y2="184.45" class="minor-tick"/><line x1="112" y1="177.52" x2="116" y2="177.52" class="minor-tick"/>
+      <line x1="1154" y1="177.52" x2="1150" y2="177.52" class="minor-tick"/><line x1="112" y1="172.15" x2="116" y2="172.15" class="minor-tick"/>
+      <line x1="1154" y1="172.15" x2="1150" y2="172.15" class="minor-tick"/><line x1="112" y1="167.76" x2="116" y2="167.76" class="minor-tick"/>
+      <line x1="1154" y1="167.76" x2="1150" y2="167.76" class="minor-tick"/><line x1="112" y1="164.04" x2="116" y2="164.04" class="minor-tick"/>
+      <line x1="1154" y1="164.04" x2="1150" y2="164.04" class="minor-tick"/><line x1="112" y1="160.83" x2="116" y2="160.83" class="minor-tick"/>
+      <line x1="1154" y1="160.83" x2="1150" y2="160.83" class="minor-tick"/><line x1="112" y1="157.99" x2="116" y2="157.99" class="minor-tick"/>
+      <line x1="1154" y1="157.99" x2="1150" y2="157.99" class="minor-tick"/><line x1="112" y1="138.76" x2="116" y2="138.76" class="minor-tick"/>
+      <line x1="1154" y1="138.76" x2="1150" y2="138.76" class="minor-tick"/><line x1="112" y1="129.00" x2="116" y2="129.00" class="minor-tick"/>
+      <line x1="1154" y1="129.00" x2="1150" y2="129.00" class="minor-tick"/><line x1="112" y1="122.07" x2="116" y2="122.07" class="minor-tick"/>
+      <line x1="1154" y1="122.07" x2="1150" y2="122.07" class="minor-tick"/><line x1="112" y1="116.69" x2="116" y2="116.69" class="minor-tick"/>
+      <line x1="1154" y1="116.69" x2="1150" y2="116.69" class="minor-tick"/><line x1="112" y1="112.30" x2="116" y2="112.30" class="minor-tick"/>
+      <line x1="1154" y1="112.30" x2="1150" y2="112.30" class="minor-tick"/><line x1="112" y1="108.59" x2="116" y2="108.59" class="minor-tick"/>
+      <line x1="1154" y1="108.59" x2="1150" y2="108.59" class="minor-tick"/><line x1="112" y1="105.37" x2="116" y2="105.37" class="minor-tick"/>
+      <line x1="1154" y1="105.37" x2="1150" y2="105.37" class="minor-tick"/><line x1="112" y1="102.54" x2="116" y2="102.54" class="minor-tick"/>
+      <line x1="1154" y1="102.54" x2="1150" y2="102.54" class="minor-tick"/>
+  <text x="252.71" y="735.00" text-anchor="middle" class="tick-label">10<tspan baseline-shift="super" font-size="70%">2</tspan></text><text x="454.02" y="735.00" text-anchor="middle" class="tick-label">10<tspan baseline-shift="super" font-size="70%">3</tspan></text><text x="655.33" y="735.00" text-anchor="middle" class="tick-label">10<tspan baseline-shift="super" font-size="70%">4</tspan></text><text x="856.64" y="735.00" text-anchor="middle" class="tick-label">10<tspan baseline-shift="super" font-size="70%">5</tspan></text><text x="1057.95" y="735.00" text-anchor="middle" class="tick-label">10<tspan baseline-shift="super" font-size="70%">6</tspan></text><text x="99.00" y="714.00" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">-9</tspan></text><text x="99.00" y="658.55" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">-8</tspan></text><text x="99.00" y="603.09" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">-7</tspan></text><text x="99.00" y="547.64" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">-6</tspan></text><text x="99.00" y="492.18" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">-5</tspan></text><text x="99.00" y="436.73" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">-4</tspan></text><text x="99.00" y="381.27" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">-3</tspan></text><text x="99.00" y="325.82" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">-2</tspan></text><text x="99.00" y="270.36" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">-1</tspan></text><text x="99.00" y="214.91" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">0</tspan></text><text x="99.00" y="159.45" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">1</tspan></text><text x="99.00" y="104.00" text-anchor="end" class="tick-label">10<tspan baseline-shift="super" font-size="70%">2</tspan></text>
+
+  <!-- Reference line, curves, and markers -->
+  <line x1="112" y1="442.49" x2="1154" y2="442.49" stroke="#666666" stroke-width="1.25" stroke-dasharray="2.5 4"/>
+  <text x="134" y="134" font-size="18" font-style="italic" fill="#777777">too slow</text>
+  <text x="1144" y="433.49" text-anchor="end" font-size="15" fill="#666666">readout budget, 1 ms/token</text>
+
+  <line x1="112.00" y1="295.02"
+    x2="1154.00" y2="582.06"
+    stroke="#B4331F" stroke-width="4.375"  fill="none" clip-path="url(#plot-clip)" />
+  <line x1="112.00" y1="495.35"
+    x2="1154.00" y2="782.39"
+    stroke="#2E7D52" stroke-width="3.75" stroke-dasharray="9 6" fill="none" clip-path="url(#plot-clip)" />
+  <line x1="112.00" y1="507.93"
+    x2="1154.00" y2="794.97"
+    stroke="#2F5D8A" stroke-width="2.5" stroke-dasharray="10 5 2 5" fill="none" clip-path="url(#plot-clip)" />
+
+  
+    <circle cx="395.49" cy="373.12" r="5.2" fill="white" stroke="#B4331F" stroke-width="2.2"/>
+    <text x="405.49" y="363.12" text-anchor="start" class="marker-label" fill="#B4331F">B=256</text>
+  
+    <circle cx="637.89" cy="439.89" r="5.2" fill="white" stroke="#B4331F" stroke-width="2.2"/>
+    <text x="647.89" y="428.89" text-anchor="start" class="marker-label" fill="#B4331F">B=64</text>
+  
+    <circle cx="880.30" cy="506.66" r="5.2" fill="white" stroke="#B4331F" stroke-width="2.2"/>
+    <text x="890.30" y="496.66" text-anchor="start" class="marker-label" fill="#B4331F">B=16</text>
+
+  <rect x="269.09" y="534.86" width="10.4" height="10.4" fill="white" stroke="#2E7D52" stroke-width="2.2"/>
+  <path d="M 280.29 545.06 L 329.29 484.06 L 449.29 484.06" fill="none" stroke="#2E7D52" stroke-width="1.1"/>
+  <text x="454.29" y="480.06" class="marker-label" fill="#2E7D52">B=64, 128 tiles, 1.2 μs</text>
+
+  <!-- Near-coincidence observation -->
+  <path d="M 875.00 662.00 L 772.86 680.48"
+    fill="none" stroke="#666666" stroke-width="1" marker-end="url(#leader-arrow)"/>
+  <text x="884.00" y="656.00" class="annotation" fill="#454545">
+    decode at 28 GHz ≈ prefill at telecom
+  </text>
+  <text x="1072.00" y="676.00" text-anchor="end" font-size="14" fill="#666666">(1.7× apart)</text>
+
+  <!-- Legend in an empty upper-right region -->
+  <g transform="translate(840, 120)">
+    <rect x="0" y="0" width="294" height="104" fill="white" stroke="#777" stroke-width="0.8"/>
+    <line x1="18" y1="25" x2="78" y2="25" stroke="#B4331F" stroke-width="4.375"/>
+    <text x="91" y="30" class="legend-label">prefill, 28 GHz  (P=N²/2)</text>
+    <line x1="18" y1="53" x2="78" y2="53" stroke="#2E7D52" stroke-width="3.75" stroke-dasharray="9 6"/>
+    <text x="91" y="58" class="legend-label">decode, 28 GHz  (P=N)</text>
+    <line x1="18" y1="81" x2="78" y2="81" stroke="#2F5D8A" stroke-width="2.5" stroke-dasharray="10 5 2 5"/>
+    <text x="91" y="86" class="legend-label">prefill, 1550 nm  (P=N²/2)</text>
+  </g>
+
+  <!-- Axis labels -->
+  <text x="633" y="773" text-anchor="middle" font-size="20">
+    detector tiles <tspan font-style="italic">D</tspan>
+  </text>
+  <text transform="translate(31 405) rotate(-90)" text-anchor="middle" font-size="20">
+    readout time per shot <tspan font-style="italic">T</tspan> (s)
+  </text>
+</svg>

@@ -1,0 +1,2240 @@
+%=======================================================================
+%  Beat-Frequency-Addressed Attention in Free-Space Wave Hardware
+%  Third draft, second revision.  Scaling law stated conditionally;
+%  escapes enumerated.  Results sections are placeholders.
+%=======================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{mdframed}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+
+\graphicspath{{figs/}}
+
+%---------------------------------------------------------------- macros
+\newcommand{\Eq}[1]{E_{q_{#1}}}
+\newcommand{\Ek}[1]{E_{k_{#1}}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\Mm}{\mathsf{M}}
+\newcommand{\Tt}{\mathsf{T}}
+\newcommand{\dmodel}{d_{\mathrm{model}}}
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\PLACEHOLDER}[1]{%
+  \par\medskip\noindent\fbox{\parbox{0.965\linewidth}{\small
+  \textbf{[Results to be inserted.]} #1}}\par\medskip}
+
+\newmdenv[linewidth=0.8pt,linecolor=black,backgroundcolor=black!3,
+          innertopmargin=8pt,innerbottommargin=8pt,
+          innerleftmargin=10pt,innerrightmargin=10pt,
+          skipabove=10pt,skipbelow=10pt]{assumpbox}
+
+%---------------------------------------------------------------- title
+\title{\bfseries Beat-Frequency-Addressed Attention in\\[2pt]
+Free-Space Wave Hardware:\\[3pt]
+\large A Conditional Detector--Time Scaling Law, and What Escapes It}
+\author{Muhammad Zareii\\[2pt]\small \TODO{affiliation}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Optical computing has repeatedly accelerated the linear parts of neural
+networks and stopped at attention. The reason is structural: a cascade of
+passive linear layers is a single linear operator, while attention's mixing
+coefficients depend on the content at each pair of positions. This paper asks
+what it would take to host attention in free-space diffractive hardware, and
+finds a boundary rather than an architecture.
+
+The mechanism is attractive and worth stating precisely. Tokens are encoded into
+a coherent field through an isometric map, so that interference computes
+embedding inner products exactly; distinct tokens occupy distinct comb lines, so
+that after square-law detection each token pair is addressable at its own beat
+frequency. One detector then performs two independent operations at once:
+spatial integration contracts the embedding index and yields the dot product,
+while the beat spectrum sorts token pairs into separate channels. We give a
+frequency plan that realises this without collisions, correcting a sign-folding
+failure that afflicts the natural construction.
+
+Scaling it is another matter. If the encoder is a fixed structure whose phase
+response follows a path length, tones separated by $\Delta f$ acquire a relative
+wavefront error $\Phi\,\Delta f/f_c$, with $\Phi$ the encoder's peak phase
+excursion --- itself set by the mode count the embedding requires. Requiring that
+error to stay below $\epsilon$ caps the comb span, hence the beat spacing, hence
+by Fourier uncertainty the readout time. Combined with the detector tiling, the
+tile geometry cancels and
+\[
+  D\cdot T \;\gtrsim\; C_{\text{geom}}\,P\sqrt{d_k}\,/\,(\epsilon f_c),
+\]
+where $P$ is the number of pair scores required and
+$C_{\text{geom}} \approx 3.2$ for the geometry considered here. We state this as a
+\emph{conditional} scaling law rather than a bound, and give its hypotheses
+explicitly: it governs architectures that resolve several pairs per tile by beat
+frequency through an uncompensated encoder, and we exhibit a construction outside
+that class which escapes it.
+
+Within the class the law separates the two regimes rather than condemning both. In
+prefill $P = N^2/2$, the product is $0.6$\,tile-seconds at 8192 tokens, and every
+operating point is unaffordable in detectors or in time. In decode $P = N$, the
+product is four thousand times smaller and does not bind. What dispersion
+penalises is not pair-resolved attention but the one-shot parallelism that
+motivated putting it in optics.
+
+Two escapes deserve equal billing with the law. Assigning one pair per tile on a
+shared carrier removes the comb entirely, at $D = P$ detectors. More seriously,
+the coefficient store the architecture already requires can hold a
+\emph{predistorted} token vector, and a fixed per-frequency correction $C(f)$
+satisfying $A(f)C(f) \approx M_0$ absorbs the dispersion for under one percent of
+the arithmetic of a decode step. The residual cost is conditioning and noise
+amplification rather than phase error, and quantifying it is the experiment that
+decides whether the law survives.
+
+Two structural results are unaffected by any of this. Value mixing cannot be
+completed within a single detection under a linear field encoding: the obstruction
+is ordering, not algebra, since a mask can multiply only by a quantity that exists
+when light reaches it. The manoeuvre that escapes it is linear attention's
+key--value state, needing $192\times$ less held state at 8192 tokens once values
+are counted --- and a costing of the persistence claim shows that only a local
+analogue coefficient bank delivers the zero-read property the memory-bandwidth
+argument requires.
+\end{abstract}
+
+%=======================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{An asymmetry inside the transformer}
+
+At inference time a transformer's weights are frozen. Its feed-forward blocks,
+and all of its query, key, value and output projections, are \emph{fixed linear
+operators} --- exactly the class of computation that diffractive optics performs
+natively, passively and in parallel \citep{lin2018}, and which has been carried
+to language-model scale in the crossbar and broadcast-and-weight families
+\citep{na2026,sludds2022,lightcode2025}.
+
+Attention is the exception. The coefficient mixing tokens $i$ and $j$ depends on
+the \emph{content} at both positions \citep{vaswani2017}:
+\begin{equation}
+  A_{ij} = \operatorname{softmax}_j\!\left(\frac{q_i \cdot k_j}{\sqrt{d}}\right),
+  \qquad
+  o_i = \sum_j A_{ij}\, v_j .
+  \label{eq:attention}
+\end{equation}
+A fixed passive stack cannot produce content-dependent coefficients: composing
+any number of linear, field-independent operations collapses to one linear map.
+Large-scale optical language-model accelerators therefore generally retain
+attention, or substantial attention control, in electronics; dedicated photonic
+attention demonstrations exist \citep{tian2025ptc,hyatten2025}, but none in the
+free-space multi-layer diffractive setting considered here (\S\ref{sec:related}).
+
+This is not a small gap that better engineering will close. It is the one place
+where the optical toolkit and the computational requirement genuinely disagree,
+and it is worth understanding precisely rather than approximately.
+
+\subsection{Why attention is nonetheless worth moving}
+
+The obvious objection is that attention is a small share of the arithmetic. For
+GPT-3, forming $K^{\!\top}\!Q$ and its product with $V$ accounts for roughly
+$20$ of $733$ tera-operations --- under three percent --- and \citet{na2026}
+explicitly neglect it on those grounds. If attention is three percent of the
+floating-point work, why build hardware for it?
+
+Because floating-point work is not what attention costs. Autoregressive decoding
+reads the entire key--value cache at every step. That cache grows linearly with
+context and, at long context, rivals the model weights in size, so the bandwidth
+needed to stream it each step exceeds the arithmetic throughput of the
+accelerator \citep{prism2026}. Attention is the operation whose cost scales with
+context length --- $O(N)$ per decode step, $O(N^2)$ in prefill --- and context
+lengths have grown by two orders of magnitude in three years.
+
+Two qualifications belong here rather than in a footnote. First, the
+memory-bandwidth argument creates an obligation: an architecture that claims to
+relieve it must not simply re-read the same cache through a different interface.
+Section~\ref{sec:cache} discharges that obligation explicitly, and finds that
+most ways of discharging it fail.
+
+Second, if only a fraction $p$ of the addressed traffic is reached, Amdahl's law
+caps the gain at $1/(1-p)$ regardless of how good the subsystem is. For a hybrid
+model this is computable rather than rhetorical. Taking key--value traffic per
+decode step as the proxy the argument itself uses, the reference model of
+\S\ref{sec:whynow} reads $3N$ token-layers through global attention and
+$29\min(N,1024)$ through its sliding windows:
+
+\begin{table}[h]
+\centering\small
+\caption{Amdahl ceiling for an ideal global-attention engine on the reference
+model, by key--value traffic share. Even a perfect device leaves the 29
+sliding-window layers untouched.}
+\label{tab:amdahl}
+\begin{tabular}{rrr}
+\toprule
+Context $N$ & Global share of KV traffic & Ceiling $1/(1-p)$ \\
+\midrule
+1{,}024  & 9.4\,\%  & $1.10\times$ \\
+2{,}048  & 17.1\,\% & $1.21\times$ \\
+4{,}096  & 29.3\,\% & $1.41\times$ \\
+8{,}192  & 45.3\,\% & $\mathbf{1.83\times}$ \\
+32{,}768 & 76.8\,\% & $4.31\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At the reference model's maximum context a \emph{perfect} optical global-attention
+engine caps end-to-end key--value-bandwidth gain at $1.83\times$. This is not a
+reason to abandon the question --- the ceiling rises with context, and the
+sliding-window layers are smaller instances of the same problem rather than
+solved ones --- but it sets the scale against which any hardware cost must be
+judged, and it is why this paper reports a boundary rather than a speedup.
+
+\subsection{Why 28\,GHz, and why that turns out to be the point}
+\label{sec:why28}
+
+This paper works at a carrier frequency of 28\,GHz rather than at telecom
+wavelengths. The choice begins as a convenience and ends as the result.
+
+The convenience is real. At $\lambda = 10.7$\,mm, the phase stability required to
+keep interference meaningful is roughly half a millimetre of path, against about
+77\,nm at 1550\,nm: four orders of magnitude more forgiving. Field synthesis,
+which at optical wavelengths requires coherent control of many spatial modes with
+no mature technology behind it, is at 28\,GHz the everyday business of phased
+arrays. Sources, amplifiers and test equipment are commodity items from the 5G
+FR2 supply chain. And multilayer diffractive networks with programmable physical
+nonlinearity have already been demonstrated in this regime
+\citep{nonlinear2025}. If the mechanism of \S\ref{sec:scores} works anywhere, it
+works here.
+
+The cost has usually been described as bandwidth: a 28\,GHz carrier cannot
+support more than a few GHz of modulation. Stated that way it sounds like a
+separate and negotiable engineering budget, to be traded against the coherence
+gain. Section~\ref{sec:bound} shows it is not separate. The phase tolerance and
+the pair-addressing capacity are governed by the same quantity --- the ratio of
+comb span to carrier --- and they move in opposite directions with $\lambda$. Long
+wavelengths make the interference easy to maintain and make the pairs expensive
+to address, in a proportion that is fixed and computable.
+
+We therefore treat 28\,GHz not as a convenient testbed with a footnote about
+bandwidth, but as one point on a curve whose shape is the paper's main result.
+
+\subsection{What this paper does}
+
+The question is a boundary question:
+\begin{quote}
+\emph{Which components of transformer attention admit passive or analogue
+optical realisation, at what cost in apertures, frequency slots, detectors and
+bits --- and where are the obstructions structural rather than merely unsolved?}
+\end{quote}
+
+The answer is a bound. Sections~\ref{sec:encoding}--\ref{sec:pairs} build the
+pair-resolved mechanism as favourably as we can: an isometric encoding for which
+interference computes inner products exactly, a frequency plan that addresses
+every pair without collision, and a tiling that keeps per-detector bandwidth
+constant in context. Section~\ref{sec:bound} then shows that this best case obeys
+a bound coupling detector count to readout time, with a constant set by the
+carrier.
+
+The bound is not a counting argument, and this distinction matters.
+Equation~\eqref{eq:counting} states that $N^2$ pair channels must be absorbed by
+some combination of frequency, space and shots; like all counting relations it
+says nothing about what an axis costs. Equation~\eqref{eq:dtbound} supplies the
+exchange rate, and shows it is unfavourable at every operating point rather than
+at the extremes.
+
+Two structural obstructions then narrow the escape: value mixing cannot be
+completed within one detection (\S\ref{sec:value}), and the manoeuvre that
+escapes it lands on a different algorithm --- linear attention's key--value state.
+Section~\ref{sec:arch} compares the two in both the decode and prefill regimes,
+which are not interchangeable.
+
+\subsection{Contributions}
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{A conditional detector--time scaling law} (\S\ref{sec:bound}), the
+        paper's main result:
+        $D\cdot T \gtrsim C_{\text{geom}}P\sqrt{d_k}/(\epsilon f_c)$ for
+        multi-pair-per-tile beat-frequency addressing through an uncompensated
+        encoder --- independent of tile geometry within that class and scaling
+        inversely with carrier frequency. Stated as
+        Proposition~\ref{prop:scaling} with its hypotheses named.
+  \item \textbf{The architecture class the law does and does not cover}
+        (\S\ref{sec:class}): a one-pair-per-tile shared-carrier construction is
+        exhibited as an explicit escape, which fixes the boundary of the claim
+        rather than leaving it implicit.
+  \item \textbf{Per-frequency predistortion as the principal escape}
+        (\S\ref{sec:predistort}), costed at under one percent of a decode step's
+        arithmetic, together with the decomposition of the cross-frequency Gram
+        error into calibratable and non-calibratable parts that determines how
+        much of $\Phi$ actually enters the budget.
+  \item The encoding framework (\S\ref{sec:encoding}): the isometry condition as
+        the exact requirement for interference to compute attention scores, and
+        the selection of the Slepian basis --- eigenmodes of the
+        propagate-and-truncate operator --- for which aperture-induced error is
+        diagonal and therefore invertible. The mode count this fixes is what sets
+        the encoder's phase excursion, and hence the constant in the bound.
+  \item The two simultaneous roles of a square-law detector
+        (\S\ref{sec:scores}), and a mapping of every index in attention onto the
+        physical axis that carries it.
+  \item A counting bound for pair addressing and a comb construction that
+        approaches it (\S\ref{sec:pairs}), including the identification and repair
+        of a sign-folding collision that defeats the natural parity construction,
+        together with a restricted erasure proposition stating exactly when beat
+        frequency is the only surviving pair label.
+  \item An ordering obstruction on value mixing (\S\ref{sec:value}): a mask can
+        only multiply by a quantity that already exists when light reaches it,
+        and the attention weight does not exist until detection. The escapes are
+        enumerated and their costs stated.
+  \item A costing of the ``modulator-resident cache'' claim (\S\ref{sec:cache}),
+        comparing three implementations and finding that two of them move more
+        data than the electronic cache they replace.
+  \item A comparison of the pair-resolved and state architectures separated by
+        regime (\S\ref{sec:arch}): decode and prefill have different geometries
+        and combining them overstates the gap in one direction and understates it
+        in another.
+  \item An explicit statement of what the framework assumes rather than provides
+        (\S\ref{sec:assumptions}, \S\ref{sec:open}), and of the measurements that
+        would overturn the main result (\S\ref{sec:relax}).
+\end{enumerate}
+
+Numerical results from the simulation programme are not included in this draft;
+the corresponding sections carry placeholders. Proposition~\ref{prop:scaling} is
+analytic and does not depend on them, but its \emph{premise} --- the
+error model of Eq.~\eqref{eq:disperror} --- is an estimate awaiting measurement,
+and \S\ref{sec:scope} says so precisely.
+
+%=======================================================================
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Diffractive optical networks.}
+\citet{lin2018} established that a cascade of trained phase masks separated by
+free-space propagation implements a useful fixed linear operator, with inference
+performed by propagation alone. The subsequent literature is dominated by
+sensing and classification: direction-of-arrival estimation beyond the
+diffraction limit \citep{gao2024doa}, broadband aperture-engineered variants
+\citep{gao2026aednn}, physical nonlinearity via programmable activation
+\citep{nonlinear2025}, and multi-task reconfiguration by illumination phase
+diversity \citep{phasemux2025}; see \citet{wang2026review} for a review. No work
+in this family attempts attention.
+
+\paragraph{Optical matrix engines.}
+\citet{hamerly2019} demonstrated free-space broadcast of one optical operand
+against $\sim\!10^6$ others with balanced homodyne detection at sub-attojoule
+energies per multiply--accumulate; that one-against-many geometry is the direct
+ancestor of the decode-phase mechanism here. Netcast \citep{sludds2022} and the
+optoelectronic-neuron crossbar of \citet{na2026} carry the approach to model
+scale; \citet{lightcode2025} supplies a compiler layer. Frequency combs appear
+as compute carriers in hybrid-precision matrix multiplication
+\citep{hybridmm2025} and hyperspectral in-memory computing
+\citep{hyperspectral2024}.
+
+Most directly comparable is \citet{luan2026}, which demonstrates single-shot
+$16\times16$-by-$16\times16$ matrix--matrix multiplication by spatial--wavelength
+hypermultiplexed diffractive beam routing at $\sim\!20$\,aJ per
+multiply--accumulate, with both operands driven at 2\,Gsa/s. Two differences
+matter here. That architecture is intensity-domain and, in the authors' words,
+does not rely on optical interference; the scheme developed below is coherent,
+and signed scores carried in field quadratures are intrinsic to it. More
+importantly, its grating routing sends light to an output determined by
+wavelength index minus spatial index, so each output collects a \emph{diagonal
+sum} across the matrix. For matrix multiplication that sum is the desired
+contraction; for attention scores it destroys precisely the pair resolution one
+is trying to obtain.
+
+\paragraph{Photonic attention.}
+\citet{tian2025ptc} propose an all-interference attention mechanism exploiting
+amplitude--phase coupling, employ balanced detection to suppress
+intensity-superposition terms, and argue that softmax may be omitted. Their
+geometry is a one-dimensional broadcast on an integrated chip rather than a
+free-space pair-resolved readout, and both operands are re-driven from
+modulators each shot. HyAtten \citep{hyatten2025} is an integrated photonic
+attention accelerator with precision-aware optical/electronic partitioning;
+DxPTA \citep{dxpta2026} supplies the design-space layer above such devices.
+PRISM \citep{prism2026} deliberately does not compute attention optically,
+performing query-versus-cache similarity for block selection instead; we cite it
+both as evidence that the key--value-cache direction is active and as the
+selection-only contrast to the present target.
+
+\paragraph{Mechanisms borrowed.}
+Pair separation by beat frequency is a compute-flavoured relative of dual-comb
+spectroscopy \citep{coddington2016}. Interference-as-similarity descends from the
+optical Hopfield implementation of \citet{farhat1985}; the Mach--Zehnder mesh of
+\citet{shen2017} is the contrasting integrated approach. The finite-aperture
+mode theory of \S\ref{sec:slepian} is that of \citet{slepian1961,landau1961} and,
+in propagate-and-truncate form, of \citet{foxli1961,boydgordon1961}.
+
+\paragraph{Model architecture.}
+Hybrid models use full attention sparsely
+\citep{jamba2024,griffin2024,hymba2024}; grouped-query attention shrinks the
+context-scaling payload; the key--value state of linear attention
+\citep{katharopoulos2020} and the state-space formulation of \citet{mamba2023}
+supply the second architecture compared below. That softmax admits monotone
+replacements \citep{sigmoidattn2024} is relevant but, as \S\ref{sec:norm} notes,
+is a model-training claim rather than a device claim.
+
+\paragraph{Positioning.}
+Not claimed: first photonic attention, first optical language-model
+accelerator, or first single-shot optical matrix--matrix multiplication --- all
+of these exist, and \citet{tian2025ptc,hyatten2025} in particular compute
+attention photonically. Not claimed either: that linear attention has a smaller
+recurrent state than exact attention, which is a known algorithmic fact
+\citep{katharopoulos2020}. Claimed: that no prior work attempts attention in the
+free-space multi-layer diffractive setting; the dispersive addressing bound of
+\S\ref{sec:bound} and its $1/f_c$ scaling; the counting bound and the repaired
+comb construction of \S\ref{sec:pairs}; the restricted erasure proposition; the
+ordering obstruction of \S\ref{sec:value}; the implementation costing of
+\S\ref{sec:cache}; and the regime-separated comparison of \S\ref{sec:arch}.
+
+The novelty of the state-form conclusion is therefore not the conclusion but its
+grounding: what is new is a physical reason, with a constant attached, for
+preferring it in this hardware.
+
+%=======================================================================
+\section{Assumptions and scope}
+\label{sec:assumptions}
+
+Everything below is conditional on the following. They are collected here rather
+than distributed through the text so that a reader can judge the framework
+against them directly.
+
+\begin{assumpbox}
+\textbf{Physical assumptions.}
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Field synthesis is assumed, not provided.} We assume a device
+        exists that accepts a digital vector and emits the corresponding
+        coherent aperture field on a specified comb line. \S\ref{sec:generator}
+        sharpens the requirement and argues it is tractable at 28\,GHz; no such
+        device is designed or simulated here.
+  \item \textbf{Mutual coherence.} All comb lines derive from a common phase
+        reference, so the whole prompt is one coherent physical object.
+  \item \textbf{Fields are linear in token content} up to explicitly named
+        modulator stages. This hypothesis is what
+        Proposition~\ref{prop:ordering} depends on.
+  \item \textbf{All optics before the detector is fixed and linear} unless
+        stated otherwise.
+  \item \textbf{Detection is scalar, area-integrated, square-law}, followed by
+        linear filtering. Where I/Q demodulation of the \emph{radio-frequency}
+        beat is assumed, this is stated explicitly.
+  \item \textbf{No optical storage.} Light is not stored, delayed or
+        recirculated. Persistence is provided by modulator state
+        (\S\ref{sec:cache}).
+  \item \textbf{Per-head-group operation.} The optical system processes one
+        grouped-query head group at a time unless an isolation axis is specified.
+\end{enumerate}
+
+\smallskip
+\textbf{Notation.} $\dmodel$ residual width; $d_k, d_v$ head dimensions; $N$
+context length; $B$ block size; $n$ tokens per comb group; $D$ detector count;
+$\delta$ beat spacing; $i,j$ token indices; $d$ embedding-dimension index; $h$
+query-head index; $g$ head-group index.
+\end{assumpbox}
+
+Figure~\ref{fig:dataflow} shows the complete signal chain with every
+optical/electronic transition marked. There are exactly two on the main path.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig1_system_dataflow.pdf}
+\caption{Pair-resolved \emph{score-generation} path --- not the full attention
+pipeline, which additionally requires per-query normalisation, access to values,
+and a weighted value sum that is not specified here (\S\ref{sec:open}, item~4).
+Solid path electromagnetic, dashed electronic; filled circles mark the two
+conversions \emph{on the score path}. All tokens are present simultaneously in a
+single radiation window; the held coefficient state between the feeds and the
+aperture plays the role of the key--value cache, subject to the implementation
+costing of \S\ref{sec:cachecost}.}
+\label{fig:dataflow}
+\end{figure}
+
+%=======================================================================
+\section{The reference model and the three facts that make the problem finite}
+\label{sec:whynow}
+
+We use Hymba-1.5B-Base \citep{hymba2024} throughout, with figures taken from its
+released configuration rather than summary text.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Reference model configuration.}
+\label{tab:hymba}
+\begin{tabular}{lr}
+\toprule
+Layers (of which global-attention) & 32 (3) \\
+Residual width $\dmodel$ & 1600 \\
+Query heads & 25 \\
+Key/value heads (GQA) & 5 \\
+Query/key head dimension $d_k$ & 64 \\
+Value head dimension $d_v$ & 128 \\
+Sliding window & 1024 \\
+Maximum context & 8192 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hybrid layer structure.} Production hybrid models interleave
+inexpensive layers with a small number of full-attention layers
+\citep{jamba2024,griffin2024}; Hymba uses global attention in 3 of 32 layers.
+This reduces the \emph{global-context} problem to three layers. It does not
+eliminate content-dependent attention elsewhere: the 29 sliding-window layers
+still compute scores, normalisation and value mixing over a 1024-token window.
+They are smaller instances of the same problem, not solved instances, and the
+Amdahl caveat of \S\ref{sec:intro} applies to any claim built on this structure.
+
+\paragraph{Grouped-query attention.} The context-scaling object is the
+key--value cache, and GQA makes it much smaller than the residual stream: $5
+\times 64 = 320$ key dimensions and $5 \times 128 = 640$ value dimensions per
+token, against $\dmodel = 1600$. Within a group, five query heads share one key
+head --- so a cached key field is written once and read five times.
+
+\paragraph{Query and key lifetimes differ.} This is the asymmetry that governs
+the hardware. A key is used at every step from its creation onward and must
+persist. A query is used once, at the step that creates it, and is discarded.
+Over a sequence of length $N$ one creates $5N$ keys, $5N$ values and $25N$
+queries; only the first two are ever stored.
+
+\paragraph{A rank constraint on pre-reduction.} It is tempting to reduce a token
+to a small vector $r_t = Re_t$ from which queries and keys both derive linearly.
+This is bounded by rank: $\mathrm{row}(W_q), \mathrm{row}(W_k) \subseteq
+\mathrm{row}(R)$. At whole-model level Hymba requires $25\times64 + 5\times64 =
+1920$ rows from a 1600-dimensional input, so no reduction exists. Per head group,
+$5\times64 + 64 = 384$ dimensions --- a genuine $4.2\times$ reduction, and the
+only regime in which the idea is well-posed.
+
+
+%=======================================================================
+\section{Encoding tokens into the field}
+\label{sec:encoding}
+
+\subsection{The isometry requirement}
+
+Carrying information is not enough: downstream optics must \emph{compute} on the
+embeddings, not merely transport them. Interference at a detector produces a
+field-space overlap,
+\begin{equation}
+  |E_1 + E_2|^2 = |E_1|^2 + |E_2|^2 + 2\,\mathrm{Re}(E_1^{*}E_2),
+  \label{eq:interference}
+\end{equation}
+and if the encoding $\Mm : \mathbb{R}^{d} \to \mathbb{C}^{P}$ is to make that
+cross term measure embedding similarity we require
+\begin{equation}
+  \langle \Mm u, \Mm v\rangle = u\cdot v \ \ \forall u,v
+  \qquad\Longleftrightarrow\qquad
+  \boxed{\ \Mm^{\dagger}\Mm = I\ }
+  \label{eq:isometry}
+\end{equation}
+The encoding must be an \emph{isometry}. This --- not injectivity --- is the
+precise content of the requirement that the field \emph{be} the state space
+rather than merely describe it.
+
+\subsection{What a token looks like as a field}
+\label{sec:tokenfield}
+
+Let $\{\varphi_d\}$ be the orthonormal modes forming the columns of $\Mm$. A
+token's key becomes one spatial pattern (Fig.~\ref{fig:encode}):
+\begin{equation}
+  \Ek{j}(x,y) = \sum_{d=1}^{d_k} (k_j)_d\, \varphi_d(x,y),
+  \label{eq:tokenfield}
+\end{equation}
+radiated on its own comb line, so the full physical field is
+$\Ek{j}(x,y)\,\ee^{\ii 2\pi g_j t}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig4_token_to_wavefield.pdf}
+\caption{A token becomes one interference pattern. The $d_k$ components of $k_j$
+are amplitudes of $d_k$ delocalised orthonormal modes, not values at $d_k$
+pixels. The comb line is an address, not data.}
+\label{fig:encode}
+\end{figure}
+
+\begin{remark}[Two indices]
+$i,j$ index \emph{tokens}; $d$ indexes \emph{embedding dimensions}. The field
+$\Ek{j}$ carries only a token index --- the dimension index has already been
+summed away inside it. This is why area integration at a detector can contract
+the embedding index and return a scalar.
+\end{remark}
+
+\begin{remark}[Delocalisation]
+Spatial extent and consumed degrees of freedom are different quantities. A token
+may cover $10^3$ pixels while occupying $64$ dimensions, in the same way that a
+single sine wave spans an array while being one number.
+\end{remark}
+
+\subsection{Propagation is unitary}
+\label{sec:unitary}
+
+The angular-spectrum transfer function of free-space propagation is a pure phase
+over propagating modes \citep{goodman2005}: propagation is \emph{unitary}. It
+conserves inner products, so the embedded constellation is rotated, never
+distorted, by any amount of diffraction. The field downstream may look nothing
+like the input; the Gram matrix is unchanged.
+
+The complete error budget is therefore the short list of \emph{non-unitary}
+mechanisms: aperture clipping; absorptive masks; phase quantisation; and phase
+drift between interfering paths, with the complication that embeddings live in
+quadratures, so phase error rotates signal into the undetected component rather
+than merely adding noise. Diffraction is not on this list --- a common and
+incorrect starting intuition is that a spreading field loses information.
+Propagation over any distance is harmless; damage occurs only where the
+spreading sends light into a boundary.
+
+\subsection{The encoding basis}
+\label{sec:slepian}
+
+Equation~\eqref{eq:isometry} admits infinitely many solutions, and all of them
+compute inner products equally well in the absence of loss. The basis must
+therefore be chosen by a second criterion, which the preceding paragraph
+supplies: since propagation is unitary and aperture clipping dominates the error
+budget, choose the basis that loses least at a finite aperture.
+
+Let $\Tt$ denote ``propagate a distance $z$, then truncate at the aperture''. The
+quantity of interest is the Gram matrix of the propagated, truncated fields,
+$G = \Mm^{\dagger}\Tt^{\dagger}\Tt\Mm$, and $\Tt^{\dagger}\Tt$ is Hermitian.
+Taking the columns of $\Mm$ to be its leading eigenvectors gives
+\begin{equation}
+  G = \operatorname{diag}(\lambda_1,\dots,\lambda_{d}),\qquad \lambda_n\in(0,1],
+  \label{eq:diaggram}
+\end{equation}
+with no off-diagonal terms at all. This is the double-orthogonality property of
+the prolate spheroidal wave functions \citep{slepian1961,landau1961}; in
+propagate-and-truncate form the operator is that of open-resonator mode theory
+\citep{foxli1961,boydgordon1961}. \textbf{We adopt this Slepian basis
+throughout.}
+
+Three consequences follow. Cross-contamination between embedding dimensions is
+eliminated \emph{by construction}, not reduced by engineering. The residual
+error is a known per-dimension attenuation, so rescaling by $\lambda_n^{-1/2}$
+restores the identity Gram exactly. And the design budget becomes a mode count,
+$\#\{n : \lambda_n > 1-\epsilon\}$ --- a spectral quantity governed, in the
+equal-aperture geometry relevant to tiling, by the Fresnel number
+$N_F = a^2/(\lambda z)$ alone.
+
+\begin{remark}[What the basis is optimal \emph{for}, and what rescaling costs]
+\label{rem:rescale}
+The leading eigenvectors of $\Tt^{\dagger}\Tt$ maximise retained energy and
+diagonalise the truncated Gram operator. That is one objective among several, and
+the basis is not automatically optimal for worst-case score error, broadband
+cross-frequency fidelity, noise amplification, fabrication tolerance, or detector
+tiling with non-ideal boundaries. We adopt it for the first objective and flag the
+others as open.
+
+Relatedly, ``invertible'' is not ``harmless''. Rescaling by $\lambda_n^{-1/2}$
+restores the Gram exactly while amplifying source error, quantisation and additive
+noise on mode $n$ by the same factor, and increasing the launch power needed to
+hold a given output level. The amplification is mild for well-confined modes and
+unbounded as $\lambda_n \to 0$, so the usable mode count is set by an
+acceptable-amplification threshold rather than by invertibility.
+\end{remark}
+
+\begin{remark}[Margin is not the lever]
+The intuitive remedy for aperture loss --- encode into a central sub-region and
+leave margin for spreading --- is counterproductive when applied naively.
+Fitting $d$ modes into a narrower region $w$ forces spatial frequencies
+$\propto 1/w$, so the modes tilt more steeply and spread faster than the margin
+gained. The optimal basis discovers a soft taper for itself.
+\end{remark}
+
+\begin{remark}[Where plane waves still appear]
+\label{rem:planewaves}
+Adopting the Slepian basis demotes plane waves from encoding basis to
+computational and generative substrate. The propagator remains diagonal in plane
+waves --- a property of propagation, not of the encoding, and the Slepian modes
+need not be propagation eigenmodes since propagation is unitary in every basis.
+The eigenproblem is posed inside the band-limited plane-wave span, so the
+encoding is obtained by a fixed change of basis from a plane-wave family; and
+synthesis inherits that same fixed map. The two bases converge at large Fresnel
+number, which is why the correction matters less on the rig described below than
+it would at telecom wavelengths.
+\end{remark}
+
+\PLACEHOLDER{Eigenvalue spectra versus aperture and distance; usable mode count
+versus Fresnel number; comparison against a plane-wave encoding over the same
+geometry. Experiment V1.}
+
+\subsection{The generator, and what it assumes}
+\label{sec:generator}
+
+Everything above specifies what the field must be; nothing specifies how to make
+it. This is the framework's central assumption and we state it plainly rather
+than allow it to be inferred. In the simulation programme the encoded fields are
+supplied directly.
+
+The requirement can nonetheless be sharpened, which is more useful than
+restating the gap.
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Confinement.} Output must lie in the column space of $\Mm$.
+        Energy outside that subspace is not merely wasted --- it contributes to
+        detected intensity and pollutes the beat spectrum.
+  \item \textbf{Repeatability, not accuracy.} Because the system is trained
+        end-to-end, a generator producing a consistently distorted field is
+        acceptable: downstream masks absorb a fixed, repeatable distortion.
+        A generator accurate on average but varying shot to shot is not.
+        Repeatability binds; accuracy is negotiable.
+  \item \textbf{Mutual coherence} across all comb lines.
+\end{enumerate}
+
+\paragraph{$\Mm$ as hardware.} The encoding need not be computed. Drive $d_k$
+input feeds, one per embedding dimension, each connected to a structure that
+turns unit drive on feed $d$ into the mode $\varphi_d$ radiating from the
+aperture; superposition then performs the sum in
+Eq.~\eqref{eq:tokenfield} for free. For a plane-wave family this structure is a
+\emph{lens}, which maps focal-plane position to output angle; the Slepian family
+requires one additional fixed mask. Both are passive and permanent.
+
+The saving is substantial. Driving the full aperture per token requires
+computing and holding one value per pixel; driving $d_k$ feeds requires
+$d_k$ per token, matching the information content exactly. On the geometry
+below that is a $16\times$ reduction in held state and eliminates the encoding
+computation entirely.
+
+\paragraph{At 28\,GHz this is ordinary hardware.} A feed is a patch antenna of
+order $\lambda/2 \approx 5$\,mm, driven by an IQ modulator on a shared local
+oscillator, fed by two DACs carrying the baseband multi-tone waveform.
+Figure~\ref{fig:generator} gives the elevation. Everything after the patches is
+passive: the lens and mask together \emph{are} $\Mm$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig10_generator_28ghz.pdf}
+\caption{Field generator at 28\,GHz. An $8\times8$ patch array at the focal
+plane, a lens converting position to angle, and a fixed mask converting plane
+waves to the Slepian basis. The lens and mask together implement $\Mm$.}
+\label{fig:generator}
+\end{figure}
+
+\paragraph{The price of passivity.} Obtaining $\Mm$ from fixed hardware has a
+consequence that is easy to file under ``limited fractional bandwidth'' and
+thereby underrate. A fixed structure delays by a \emph{path length}, not by a
+phase. A screen designed to impart $\Phi(x,y)$ at $f_c$ imparts
+$\Phi(x,y)(1 + \Delta f/f_c)$ at $f_c + \Delta f$, so the map is not the same map
+on every comb line --- and every score in this architecture is an overlap between
+two \emph{different} comb lines. This is not a cap on comb span to be traded
+against other budgets. It is the origin of the paper's main bound, and
+\S\ref{sec:bound} develops it.
+
+Two quantities from the geometry above enter that bound. The peak phase excursion
+of a lens of aperture radius $a$ and focal length $F$ is
+\begin{equation}
+  \Phi = \frac{\pi a^2}{\lambda F} = \pi N_F ,
+  \label{eq:phiexcursion}
+\end{equation}
+the Fresnel number of the geometry --- and by \S\ref{sec:slepian}, $N_F$ is not
+free but fixed by the mode count, $N_F \simeq \sqrt{d_k}/2$. For $d_k = 64$ this
+gives $N_F = 4$ and $\Phi \approx 12.6$\,rad, which is the elevation of
+Fig.~\ref{fig:generator} rather than an additional assumption. The encoder's
+dispersion is set by the embedding dimension.
+
+%=======================================================================
+\section{Scores by interference}
+\label{sec:scores}
+
+\subsection{Mechanism}
+
+Write the total field as the superposition of all queries and keys, each on its
+own comb line:
+\begin{equation}
+  E(x,y,t) = \sum_i \Eq{i}(x,y)\,\ee^{\ii 2\pi f_i t}
+           + \sum_j \Ek{j}(x,y)\,\ee^{\ii 2\pi g_j t}.
+  \label{eq:totalfield}
+\end{equation}
+A detector integrates intensity over its area, $I(t) = \int |E|^2\,\dd A$.
+The cross term between query $i$ and key $j$ is
+$2\,\mathrm{Re}\!\left[\left(\int \Eq{i}^{*}\Ek{j}\,\dd A\right)
+\ee^{\ii 2\pi(g_j - f_i)t}\right]$, and by orthonormality
+\begin{equation}
+  \int \Eq{i}^{*}\Ek{j}\,\dd A
+  = \sum_{d}\sum_{d'}(q_i)_d (k_j)_{d'}\!\int\! \varphi_d^{*}\varphi_{d'}\,\dd A
+  = \boxed{\ q_i \cdot k_j\ }
+  \label{eq:dotproduct}
+\end{equation}
+The coefficient at beat frequency $|g_j - f_i|$ is the attention score for the
+pair.
+
+\subsection{The detector performs two operations at once}
+
+Equation~\eqref{eq:dotproduct} rewards a second reading
+(Fig.~\ref{fig:tworoles}). \emph{Spatially}, the detector integrates,
+contracting the embedding index --- this is the dot product, and it is free: no
+multiplier was built, superposition and square-law detection performed it.
+\emph{Temporally}, the square law mixes carriers to difference frequencies,
+sorting token pairs into separate channels --- this is the addressing. The two
+roles use different physical resources and are independent.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig5_detector_two_roles.pdf}
+\caption{One detector, two independent operations. Area integration contracts
+the embedding index and yields the inner product; square-law mixing sorts token
+pairs into distinct beat channels.}
+\label{fig:tworoles}
+\end{figure}
+
+\subsection{Which axis carries which index}
+
+Attention has more indices than a two-index diagram suggests, and each must be
+assigned to a physical axis that can carry it (Fig.~\ref{fig:resources}).
+Transverse space within a detector carries the embedding dimension and is
+integrated away; optical frequency carries the token index; beat frequency
+carries the token \emph{pair}; transverse space across detectors carries the
+block index; polarisation is suited to separating things that must \emph{not}
+interfere, such as head groups; field quadrature carries the sign of the score.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{fig2_resource_mapping.pdf}
+\caption{Index-to-axis assignment. The query-head index $h$ has no assigned
+axis in the present construction; see \S\ref{sec:open}.}
+\label{fig:resources}
+\end{figure}
+
+\begin{remark}[An unassigned index]
+\label{rem:unassigned}
+Within a head group, five query heads interfere with the same key field. The
+construction of \S\ref{sec:pairs} addresses two indices, $(i,j)$; the query-head
+index $h$ is a third. It must be carried by sequential shots, an additional
+spatial axis, or a fivefold expansion of the frequency plan. This cost is not
+otherwise accounted for in this paper.
+\end{remark}
+
+\subsection{Self-beat crosstalk}
+
+With a query at $f=0$ and keys on a uniform comb at $j\Delta$, the key--key beat
+between keys $m$ and $m+k$ lands at $k\Delta$ --- exactly the channel carrying
+the score for key $k$. In the decode regime this is exactly solvable: the single
+query naturally acts as a local oscillator, and splitting the beam with a
+$\pi$ phase flip in one arm gives a balanced pair whose difference retains the
+query--key terms and cancels the key--key terms identically. In prefill every
+token is signal and no local oscillator exists, so a different mechanism is
+required (\S\ref{sec:pairs}).
+
+\PLACEHOLDER{Score-recovery fidelity versus local-oscillator ratio and token
+count; balanced-detector suppression; error decomposition. Experiment V-T1.}
+
+%=======================================================================
+\section{Addressing $N^2$ pairs}
+\label{sec:pairs}
+
+\subsection{The obstruction is collision, not physics}
+
+Tag query $i$ at $f_i$ and key $j$ at $g_j$; pair $(i,j)$ beats at
+$|f_i - g_j|$. On a single uniform comb, pairs $(3,5)$ and $(10,12)$ both land
+at $2\Delta$ and sum irreversibly. The scores exist in the photocurrent; they
+are simply not \emph{addressable}.
+
+\subsection{A channel-counting bound}
+\label{sec:counting}
+
+Causal attention over $N$ tokens requires $\sim\!N^2/2$ pairs to be separately
+readable. Separation is available on three independent axes:
+\begin{equation}
+  (\text{frequency slots}) \times (\text{detectors}) \times (\text{shots})
+  \;\ge\; N^2/2 .
+  \label{eq:counting}
+\end{equation}
+The $N^2$ must go somewhere; the only freedom is which axis absorbs it.
+
+We call this a \emph{pair-resolved channel-counting bound} rather than a
+conservation law, for two reasons. Equation~\eqref{eq:counting}
+is a counting relation under a stated receiver model. It assumes one readable
+channel per resolvable frequency slot per detector per shot, that positive and
+negative beat frequencies are \emph{not} independently readable
+(\S\ref{sec:combplan}), and that scores are read individually rather than in
+aggregate. Architecture~II of \S\ref{sec:arch} computes an attention-like output
+without ever resolving a pair, and so is not bound by it at all: $N^2$ pair
+channels are a requirement of a particular readout strategy, not of attention.
+
+More importantly, Eq.~\eqref{eq:counting} prices nothing. It permits the reader to
+imagine buying frequency slots cheaply and spending few detectors, or the reverse,
+and gives no exchange rate between them. Section~\ref{sec:bound} supplies that
+rate and shows it is set by the carrier frequency alone --- which turns a counting
+relation that any architecture might hope to route around into a bound with a
+number attached.
+
+\subsection{The frequency plan}
+\label{sec:combplan}
+
+A natural construction places queries on half-integer slots and keys on
+multiples of $n\delta$, so that query--key beats occupy half-integer positions
+while both self-beat families occupy integer positions, separating all three by
+parity. The signed differences are indeed distinct.
+
+\emph{This is not sufficient}, and the reason is instructive. A photocurrent is
+real, so its spectrum is Hermitian: $+\Omega$ and $-\Omega$ are the same
+physical channel. Two pairs whose signed differences are negatives of one
+another are summed irreversibly. The collision condition is
+\begin{equation}
+  2i + 1 - 2nj = -(2i' + 1 - 2nj')
+  \quad\Longleftrightarrow\quad
+  i + i' + 1 = n(j + j'),
+\end{equation}
+and since $0 \le i+i' \le 2n-2$ the only solution is $j+j' = 1$. Exactly the
+$2n$ pairs with $j \in \{0,1\}$ collide, in $n$ couples --- half of all pairs at
+$n=4$, and $3.1\%$ at $n=64$. A structured, not random, corruption.
+
+The repair is to place every query carrier above every key carrier, so that all
+differences share one sign and the absolute value is injective:
+\begin{equation}
+  f_i = F_0 + i\delta, \qquad g_j = j\,n\,\delta, \qquad F_0 = 2n^2\delta .
+  \label{eq:combplan}
+\end{equation}
+All $n^2$ query--key beats are then distinct, and --- a bonus --- every
+self-beat falls below the query--key band, so the three families separate by
+\emph{band} rather than by parity, and the half-slot offset becomes unnecessary.
+The cost is bandwidth: $2.02\,n^2\delta$ against the $n^2\delta$ floor, a factor
+of two. Figure~\ref{fig:freqplan} shows both plans.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig6_frequency_plan.pdf}
+\caption{Frequency plan. Top: parity separation alone fails, because a real
+photocurrent folds $\pm\Omega$ onto one channel. Bottom: placing all queries
+above all keys makes the difference sign uniform and separates self-beats by
+band, at twice the minimum bandwidth.}
+\label{fig:freqplan}
+\end{figure}
+
+\subsection{What survives detection}
+
+A tempting economy --- one comb for both queries and keys, separated by
+orthogonal polarisation --- fails. Orthogonal polarisations do not interfere;
+extracting a beat requires projecting both onto a common axis, and that
+projection destroys the polarisation label. With shared lines, query $i$ and key
+$j$ beat at $|i-j|\delta$, so the peak at $m\delta$ is $\sum_{i-j=m} q_i\cdot k_j$
+--- the $m$-th diagonal sum of the attention matrix, $n$ equations for $n^2$
+unknowns.
+
+\begin{proposition}[Erasure, restricted]
+\label{prop:erasure}
+Under scalar, area-integrated, polarisation-insensitive, direct square-law
+detection producing one real temporal output, with no spatially resolved
+receiver and no repeated coded measurements, pair identity can survive only
+through distinguishable temporal beat components.
+\end{proposition}
+
+The restriction clauses are load-bearing and the unrestricted statement is
+false. Spatial position survives at a detector array --- indeed \S\ref{sec:tiling}
+relies on it. Polarisation survives under polarisation-diverse reception, which
+splits before detecting. And while the optical carrier phase is inaccessible,
+the \emph{radio-frequency beat phase} is directly measurable by lock-in or I/Q
+demodulation; conflating the two is an error. What
+Proposition~\ref{prop:erasure} does establish is the within-detector, single-shot
+case, which is exactly the regime the tiling budget of \S\ref{sec:tiling}
+requires.
+
+\begin{remark}[A structured fallback]
+The diagonal sums above are lossy but \emph{structured} --- Toeplitz correlations
+of the attention matrix. For a deliberately banded or relative-position
+attention approximation, $n$ lines purchase this at $1/n$ the spectral cost.
+Not the present target, but a well-defined object rather than a failure mode.
+\end{remark}
+
+\subsection{Detector tiling}
+\label{sec:tiling}
+
+With pairs addressable, scaling proceeds by block decomposition. Partition $N$
+tokens into blocks of $B$; the causal attention matrix becomes $\sim(N/B)^2/2$
+block-pairs, each assigned its own detector. Each detector then sees a
+self-contained $B\times B$ sub-problem requiring $B^2$ slots, so bandwidth per
+detector is constant in $N$ and context growth is absorbed by detector count.
+
+Two quantities both called ``frequency'' must be separated. \emph{Comb lines}
+are physical carriers: $2n$ for $n$ tokens, since each token appears once as a
+query and once as a key. \emph{Beat slots} are the $n^2$ differences those lines
+produce. The quadratic lives in the beat spectrum, not the hardware line count,
+and comb lines are reused across tiles --- pair identity spectral, block identity
+spatial.
+
+Per \S\ref{sec:slepian}, pixels per tile are set not by the information content
+of a $d$-dimensional encoding but by \emph{confinement}: the aperture must be
+large enough that $d$ modes survive propagation without spilling into the
+neighbour. That is a Fresnel-number condition, and $(1-\lambda_n)$ is precisely
+the fraction of mode $n$ that leaks across the boundary --- the eigenvalue
+spectrum \emph{is} the inter-tile crosstalk budget.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{fig9_detector_tiling.pdf}
+\caption{Detector tiling. Only causal block-pairs are populated. Every tile
+reuses the same comb lines; pair identity is carried spectrally and block
+identity spatially.}
+\label{fig:tiling}
+\end{figure}
+
+%=======================================================================
+\section{Prefill, decode, and where the cache lives}
+\label{sec:regimes}
+
+\subsection{Two regimes, two geometries}
+
+During prefill all $N$ tokens are present simultaneously; the causal mask makes
+this $\sim\!N^2/2$ pairs, computed in one radiation window, once per prompt.
+Nothing persists between windows.
+
+During decode each step introduces exactly one new query, compared against all
+cached keys --- a one-against-many broadcast, the geometry demonstrated at
+$10^6$ scale by \citet{hamerly2019}. Here persistence is unavoidable: the keys
+must be available at every future step. Figure~\ref{fig:regimes} contrasts the
+two.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig3_prefill_vs_decode.pdf}
+\caption{Prefill and decode are different geometries with different hardware
+requirements, not two stages of one pipeline.}
+\label{fig:regimes}
+\end{figure}
+
+\subsection{The cache is modulator state, not light}
+\label{sec:cache}
+
+An optical field is not a memory. Light crosses the apparatus in $\sim\!1.7$\,ns
+and is gone; holding it for one millisecond would require a 300\,km delay line
+with phase stable to a fraction of a wavelength throughout, and the mature
+optical storage technologies --- phase-change media, holographic materials ---
+store intensity or material configuration rather than a coherent complex field,
+which is the wrong quantity when half the embedding lives in phase.
+
+The resolution is that persistence is not required of the light. It is required
+of the \emph{driver}. Token $j$'s amplitude and phase are held in the subsystem
+that drives the feed, and that feed continues to radiate.
+
+This is the in-memory-computing argument applied to a phased array, and it is
+sound in outline: a memristor crossbar regenerates its weights into the analogue
+domain on every operation and is nonetheless correctly described as storing them,
+because the data sit where the computation happens and never move. But the
+analogy has a load-bearing detail. In a crossbar the conductance is physically
+present at the multiply site. An IQ modulator holds nothing: it multiplies a
+carrier by whatever its electrical input is at that instant. Something upstream
+must store the coefficients and synthesise the waveform, and the obligation of
+\S\ref{sec:intro} --- not to re-read the same cache through a different interface
+--- is discharged only by saying what that something is.
+
+\subsection{Costing the three implementations}
+\label{sec:cachecost}
+
+Per spatial feed and embedding dimension $d$, the required drive is
+\begin{equation}
+  x_d(t) \;=\; \sum_{j=1}^{B} (k_j)_d\, \ee^{\ii 2\pi g_j t},
+  \label{eq:multitone}
+\end{equation}
+a $B$-tone waveform whose coefficients change only when a token is added but
+which must be produced continuously throughout the integration window. Three
+mechanisms can produce it, and Table~\ref{tab:cachecost} costs them.
+
+\paragraph{One regime, one basis.} The comparison is meaningful only if hardware
+and baseline are drawn from the same regime, and the memory-bandwidth argument of
+\S\ref{sec:intro} is about decode. We therefore evaluate \emph{decode} throughout:
+one head group at $N = 8192$, $B = 64$, tiled $N/B = 128$ ways, so $8192$ key feeds
+plus one $d_k$-feed query generator, $8256$ feeds in all. Each key feed carries $B$
+tones spanning $\simeq 2.02B\delta$, and the electronic baseline is one
+$N(d_k+d_v)$ read per step at the same step time $T = 1/\delta$. Both sides then
+scale as $1/T$, so the \emph{ratios below are independent of $\delta$}; we tabulate
+at $\delta = 100$\,kHz, $T = 10\,\mu$s. Prefill uses $B$ times the span per feed
+and $16{,}384$ feeds, so every digital figure below worsens by roughly $B = 64$
+there.
+
+\paragraph{Waveform replay.} Precompute one period and stream samples from
+memory. Adding a token changes every time-domain sample, so the buffer is
+rewritten on each update, and it is read at the DAC rate \emph{continuously}. Two
+DACs per feed at $\ge\!26$\,MSa/s gives an aggregate of $0.43$\,TB/s against a
+$315$\,GB/s electronic baseline: a factor of \textbf{1.4}. Replay does not blow up
+--- but neither does it save anything. It relocates the read without reducing it,
+which is precisely what \S\ref{sec:intro} said an architecture must not do.
+
+\paragraph{Numerically controlled oscillator bank.} One oscillator and complex
+multiplier per tone per feed removes the memory read but replaces it with
+arithmetic: $8256 \times 64 \approx 5.3\times10^5$ NCOs sustaining
+$\sim\!1.4\times10^{13}$ complex multiply--accumulates per second, some
+$10^3\times$ the arithmetic of the attention operation being replaced.
+
+\paragraph{Analogue tone bank.} Distribute $B$ fixed-frequency references to every
+feed and give each feed $B$ vector modulators whose I/Q weights are held in
+analogue memory. The coefficient is then physically present at the site where it
+multiplies, the crossbar analogy holds exactly, and the continuous digital read is
+genuinely zero. The cost is one analogue cell per token--dimension pair. Counting
+only the \emph{persistent} content --- queries are transient, keys and values are
+not --- this is $N(d_k + d_v) = 1.57\times10^6$ cells per head group, or
+$2.4\times10^7$ across five head groups and three global-attention layers.
+
+\begin{table}[h]
+\centering\small
+\caption{What ``the cache is modulator state'' costs. Decode, one head group,
+$N = 8192$, $B = 64$, $\delta = 100$\,kHz. The electronic baseline is the
+key--value read the architecture is meant to eliminate: $N(d_k + d_v)$ numbers at
+2\,bytes per step of $T = 1/\delta = 10\,\mu$s, i.e.\ 315\,GB/s. Ratios are
+invariant in $\delta$; prefill worsens the digital rows by $\sim\!B$.}
+\label{tab:cachecost}
+\begin{tabular}{lllr}
+\toprule
+Implementation & Stored object & Continuous cost & vs.\ baseline \\
+\midrule
+Waveform replay      & time samples         & 0.43\,TB/s memory read    & $1.4\times$ worse \\
+NCO bank             & tone coefficients    & $1.4\times10^{13}$ cMAC/s & $\sim\!10^3\times$ arithmetic \\
+Analogue tone bank   & analogue cell states & zero digital read         & \textbf{discharged} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The corrected figures are less dramatic than a regime-mixed comparison suggests,
+and the conclusion is correspondingly narrower but firmer. Digital replay in decode
+is roughly break-even: it does not blow the budget, but it relocates the read
+rather than removing it, so it delivers none of the benefit the architecture is
+being justified by. The NCO bank trades that memory traffic for three orders of
+magnitude of arithmetic. Only the analogue tone bank gives genuine zero read --- at
+the price of naming what the architecture actually is: a million-cell analogue RF
+array per head group, not, as \S\ref{sec:generator} might be read to suggest,
+ordinary phased-array practice. The individual components are ordinary at 28\,GHz;
+the coefficient bank is not.
+
+Note also what the cell count equals. A persistent analogue cell per cached number
+\emph{is} the key--value cache, relocated rather than removed --- the correct
+outcome for an in-memory architecture, and the reason the held-state comparison of
+\S\ref{sec:budget}, not the detector count, is what decides between the two
+architectures. We therefore replace the unqualified persistence claim with the
+following.
+
+\begin{quote}
+The cache is modulator-resident, with zero external read, \emph{if and only if}
+the architecture includes a persistent analogue coefficient bank colocated with
+the field generator, holding one cell per token, embedding dimension and tone.
+Under the two digital implementations the memory-bandwidth motivation of
+\S\ref{sec:intro} is not discharged.
+\end{quote}
+
+Three further costs belong in the budget rather than in the storage discussion.
+
+\emph{Logical numbers are not physical cells.} $N(d_k + d_v)$ counts complex
+coefficients. A physical realisation may need two analogue states per complex value
+for I and Q, differential storage, and several cells or a wider dynamic range per
+value for precision --- plausibly a factor of two to eight. The same multiplier
+applies to Architecture~II's $d_kd_v$, so the $192\times$ ratio of
+\S\ref{sec:budget} is unaffected, but the absolute cell counts in this section
+should be read as logical lower bounds.
+
+\emph{Replication is not free.} Held state must be present in every tile where a
+token's block appears. In decode each key block reaches exactly one tile and the
+replication factor is unity; in prefill a block appears in up to $N/B = 128$
+block-pairs, so the physical array is up to two orders of magnitude larger than the
+logical count. This belongs in the prefill row of any full inventory.
+
+\emph{Radiation and linearity.} Continuous radiation costs power scaling with $N$,
+mitigated by duty cycle since the field is needed only during the integration
+window. And a $B$-tone drive has a high peak-to-average ratio, so amplifier
+back-off, DAC dynamic range and third-order intermodulation --- which lands
+products directly in valid beat slots --- must be budgeted alongside bandwidth.
+
+%=======================================================================
+\section{Value mixing}
+\label{sec:value}
+
+\subsection{An ordering obstruction}
+
+Having obtained scores, the natural next step is to have the same interference
+event deliver the weighted values. It does not work, and the reason is simpler
+than a degree count.
+
+In passive optics the toolkit is short: \emph{beams add}, by superposition, and
+\emph{masks multiply} the beam by whatever the mask holds. The required operation
+is $(q_i\cdot k_j)\times v_j$ --- a multiplication in which one factor is the
+score. For a mask to perform it, the mask must hold the score. But at the instant
+light passes through any upstream element, $q_i \cdot k_j$ \emph{does not yet
+exist}: it is not a field, not a power, not present anywhere in the system. It
+comes into being only when light reaches the detector and the square law forms
+the cross term (Fig.~\ref{fig:ordering}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{fig8_ordering_argument.pdf}
+\caption{The obstruction is ordering, not algebra. A mask multiplies by what it
+holds; the attention weight does not exist until detection, so no upstream
+element can apply it.}
+\label{fig:ordering}
+\end{figure}
+
+Note that this is unaffected by $W_v$ being shared across tokens. A fixed $W_v$
+mask happily produces $v_j$; it simply cannot scale it by a quantity downstream
+of itself.
+
+\subsection{The formal statement}
+
+\begin{proposition}[Quadratic detection bound]
+\label{prop:ordering}
+Let the incident field depend linearly on the token variables $z$, let all
+optical transformations before detection be fixed linear operators independent
+of $z$, and let the detector output be a square-law intensity measurement
+followed only by linear filtering. Then every measured output is a polynomial of
+degree at most two in $z$. Consequently no such single detection stage can
+produce a term containing the generic cubic monomial $(q^{\!\top}\!k)\,v$.
+\end{proposition}
+
+Three scope notes. The hypothesis ``fields linear in $z$'' is essential and
+excludes architectures in which content enters twice --- for instance a
+\emph{modulator} carrying $v_j$ through which a beam carrying $k_j$ passes,
+forming a product optically. Nothing forbids content entering the optical path
+more than once, and Proposition~\ref{prop:ordering} does not claim otherwise.
+Second, the proposition is about unnormalised bilinear value mixing. Softmax
+attention contains $\exp(q^{\!\top}\!k)$ and a reciprocal and is not polynomial
+at all, so ``degree three'' describes the linear-attention target rather than
+the softmax one. Third, ``fixed optics'' excludes nonlinear media, nonlinear
+detectors, feedback, and electronic post-processing --- all legitimate escapes
+outside the stated class.
+
+\subsection{Escapes and their costs}
+
+The multiplication must be moved to a point where both factors exist. Two routes
+do this.
+
+\paragraph{Content entering twice.} Put $k_j$ in the beam and $v_j$ in a
+modulator. The field after the modulator is bilinear in content, and beating
+against $q$ gives the cubic in one flight. The cost is that all keys share one
+spatial path separated only by frequency, so a mask there applies the
+\emph{same} transform to every token; imprinting a different $v_j$ per token
+requires per-frequency modulation, hence either a dispersive demultiplexer or
+angular separation of the keys.
+
+\paragraph{Reassociation.} Algebraically,
+\begin{equation}
+  \sum_j (q_i \cdot k_j)\,v_j \;=\; \Big(\sum_j v_j k_j^{\!\top}\Big) q_i .
+  \label{eq:reassoc}
+\end{equation}
+Compare what each side requires. The left needs score $\times$ value, and the
+score exists only after detection. The right needs $v_j \times k_j$, and both
+exist the moment token $j$ arrives. The identity is not primarily a
+degree-reduction; it is a \emph{reordering that makes both factors simultaneous}.
+
+The accumulated state $S = \sum_j v_j k_j^{\!\top}$ is $d_k \times d_v$ --- for
+the reference model, $64\times128 = 8192$ numbers, \emph{independent of context
+length}, updated by one rank-one operation per token. It is exactly linear
+attention's key--value state \citep{katharopoulos2020} and the object around
+which state-space heads are built \citep{mamba2023}.
+
+\begin{remark}[The routes are not interchangeable]
+Equation~\eqref{eq:reassoc} holds for unnormalised bilinear attention. Once the
+key--value terms are accumulated into $S$, the individual scores no longer exist
+and per-query normalisation is not available. Reassociation is therefore not a
+repair for pair-resolved attention; it is a different algorithm, and
+\S\ref{sec:arch} treats it as such.
+\end{remark}
+
+\begin{remark}[$W_v$ factoring is a trade, not a saving]
+Since $W_v$ is shared, $\sum_j A_{ij}(W_v e_j) = W_v(\sum_j A_{ij} e_j)$. But
+the left forms the weighted sum in value space, $d_v = 128$, while the right
+forms it in the residual stream, $\dmodel = 1600$: the context-dependent
+intermediate becomes $12.5\times$ wider, which contradicts the head-space
+argument of \S\ref{sec:whynow}. Projecting first is the better route almost
+everywhere.
+\end{remark}
+
+\PLACEHOLDER{Fidelity of reconstructed attention output for both routes, and the
+cost of the optical/electronic boundary. Experiment V2.}
+
+%=======================================================================
+\section{Normalisation}
+\label{sec:norm}
+
+Softmax supplies non-negativity, monotonicity, exponential sharpening, per-query
+normalisation, and invariance to adding a constant to all scores of one query.
+Only the fourth is naturally available from optical power competition, and the
+fifth is not: a saturating pool is not shift-invariant, so any DC offset in the
+physical scores propagates into the weights where softmax would ignore it.
+
+More decisively, the domains do not match. The scores exist as Fourier
+coefficients of a \emph{photocurrent}; a saturable gain medium acts on
+\emph{optical fields}. Applying optical gain competition to beat notes would
+require detecting, demodulating, remodulating an optical carrier, and routing
+each query's channels into a shared pool --- an architecture, not a passive
+continuation of the interference event.
+
+The resolution is that no such architecture is needed. Once the scores are beat
+coefficients the system is already in the electronic domain, and the value path
+requires an optical/electronic boundary in any case. Normalisation is placed
+there. Any function may be used, softmax exactly included; signed scores are
+carried natively by a complex beat coefficient; and per-query pooling, a
+routing problem in optics, is array indexing in electronics.
+
+We therefore make no claim that optical gain saturation approximates softmax. A
+saturable element remains relevant only to an all-optical variant in which the
+score exists as a focal-plane amplitude, which we do not develop here.
+
+\begin{remark}[Replacement is a model claim]
+That sigmoid attention trains to parity with softmax \citep{sigmoidattn2024} is
+a statement about models \emph{trained} with sigmoid. Substituting a different
+normaliser into a frozen pretrained model, distilling a student with an
+alternative normaliser, and training from scratch are three different
+experiments with three different claims.
+\end{remark}
+
+\PLACEHOLDER{Divergence between candidate normalisers and softmax, evaluated on
+score distributions taken from the reference model's global-attention layers
+rather than synthetic surrogates. Experiment V-T4.}
+
+%=======================================================================
+\section{The dispersive addressing bound}
+\label{sec:bound}
+
+Equation~\eqref{eq:counting} says the $N^2$ pair channels must be absorbed by
+frequency, space or shots, and prices none of them. This section supplies the
+exchange rate. The result is that the product of detector count and readout time
+is bounded below, that the bound is independent of the block size $B$ --- so it
+cannot be evaded by retiling --- and that its constant scales as $1/f_c$.
+
+\subsection{Cross-frequency overlap is not the same-frequency overlap}
+\label{sec:crossfreq}
+
+Equation~\eqref{eq:dotproduct} contracts $\int \Eq{i}^{*}\Ek{j}\,\dd A$ using
+orthonormality of a \emph{single} mode family $\{\varphi_d\}$. But $q_i$ and $k_j$
+sit on different carriers by construction --- that is the whole addressing scheme
+--- and both the lens and the mask are dispersive. Writing $U(f)$ for propagation
+at frequency $f$ and $\Mm(f)$ for the encoder as realised at that frequency, the
+physically correct object is the family of cross-frequency Gram matrices
+\begin{equation}
+  G_{ij} \;=\; \Mm(f_i)^{\dagger}\,U(f_i)^{\dagger}\,U(g_j)\,\Mm(g_j),
+  \label{eq:gram}
+\end{equation}
+and Eq.~\eqref{eq:dotproduct} is the assertion $G_{ij} = I$. Unitarity at each
+frequency does not deliver this: $U(f_i)^{\dagger}U(g_j) \neq I$ in general.
+Section~\ref{sec:unitary} establishes that propagation preserves
+\emph{same-frequency} inner products; it says nothing about overlaps taken across
+the comb, which is what every score here is.
+
+\subsection{Not all of $G_{ij}$ is damage}
+\label{sec:calibratable}
+
+Before estimating the departure it is necessary to say which part of it hurts,
+because most of $G_{ij}$ can be removed by calibration and only the remainder
+belongs in an error budget. Decompose
+\begin{equation}
+  G_{ij} \;=\; \underbrace{e^{\ii\theta_{ij}}}_{\text{global phase}}
+  \Big[\underbrace{\operatorname{diag}(e^{\ii\vartheta_1},\dots,e^{\ii\vartheta_{d_k}})}_{\text{per-mode phase}}
+  \;+\;\underbrace{\Delta_{ij}}_{\text{mixing}}\Big]
+  \operatorname{diag}(\sigma_1,\dots,\sigma_{d_k}),
+  \label{eq:gramsplit}
+\end{equation}
+and consider each term against a coherent I/Q receiver.
+
+A global phase $e^{\ii\theta_{ij}}$ multiplies the whole beat coefficient, is
+deterministic and fixed, and is removed by the per-pair calibration constant
+$c_{ij}$ that signed-score recovery requires in any case (\S\ref{sec:open},
+item~5). It costs nothing. A per-mode phase $\vartheta_d$ that is common to
+queries and keys is likewise absorbed, since the encoder can be characterised once
+and the correction folded into the written coefficients. Singular-value spread
+$\sigma_d \ne 1$ is invertible by rescaling, at the noise cost of
+Remark~\ref{rem:rescale}. Only the off-diagonal mixing $\Delta_{ij}$ --- which
+sends the component of $k_j$ along $\varphi_{d'}$ into the measurement of the
+component along $\varphi_d$ --- corrupts the inner product irreducibly.
+
+The quantity that enters the budget is therefore not the encoder's full phase
+excursion but its \emph{non-calibratable} part, which we write $\Phi_{\text{eff}}$
+and which satisfies $\Phi_{\text{eff}} \le \Phi$. For the lens of
+Fig.~\ref{fig:generator} the leading chromatic term is a focal shift --- a
+low-order, largely common aberration --- so we should expect
+$\Phi_{\text{eff}}$ to be a fraction of $\Phi$, and possibly a small one. We do
+not know the fraction. Measuring it is Experiment~V0, and until it is measured
+every constant below should be read as an upper estimate on the difficulty.
+
+\subsection{The error model}
+
+With that caveat stated once, we adopt the working model
+\begin{equation}
+  \|G_{ij} - I\|_{\text{n.c.}} \;\simeq\; \Phi_{\text{eff}}\,\frac{\Delta f}{f_c},
+  \qquad \Phi_{\text{eff}} \le \Phi \simeq \frac{\pi\sqrt{d_k}}{2},
+  \label{eq:disperror}
+\end{equation}
+with $\Delta f$ the separation of the two lines involved and the subscript denoting
+the non-calibratable part of \eqref{eq:gramsplit}.
+
+Equation~\eqref{eq:disperror} is a \emph{sufficient} design estimate: it says that
+keeping the span small keeps the error small. It is not a proof that every larger
+span necessarily produces unacceptable error, which is what a genuine lower bound
+would require. We therefore treat it as a premise, name it as such in
+Proposition~\ref{prop:scaling}, and place its measurement first in the validation
+programme. Everything downstream inherits that status.
+
+\subsection{The bound}
+
+Fix a score-fidelity budget $\epsilon$: the largest cross-frequency phase error
+tolerated across the comb. By \eqref{eq:disperror} this caps the \emph{total} comb
+span at $S \le \epsilon f_c/\Phi$, however that span is subdivided.
+
+Consider a tile carrying $n_q$ queries and $n_k$ keys. Extending
+Eq.~\eqref{eq:combplan} to the asymmetric case --- keys on multiples of
+$n_q\delta$, queries offset above them by $F_0 = 2n_qn_k\delta$ --- keeps all
+$n_qn_k$ differences distinct and all self-beats below the query--key band, at a
+span of $\simeq 2n_qn_k\delta$. Writing $P_{\text{tile}} = n_qn_k$ for the pairs
+resolved on one tile,
+\begin{equation}
+  \delta \;\le\; \frac{\epsilon f_c}{2.02\,P_{\text{tile}}\,\Phi},
+  \qquad\text{and by Fourier uncertainty}\qquad
+  T \;\ge\; \frac{1}{\delta} = \frac{2.02\,P_{\text{tile}}\,\Phi}{\epsilon f_c}.
+  \label{eq:Tfloor}
+\end{equation}
+If $D$ tiles each resolve $P_{\text{tile}}$ pairs and the computation requires
+$P = D\,P_{\text{tile}}$ pairs in total, the tile geometry cancels. Collecting the
+hypotheses:
+
+\begin{proposition}[Conditional detector--time scaling]
+\label{prop:scaling}
+Consider a pair-resolved score engine in which
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=3pt]
+  \item each detector tile resolves $P_{\text{tile}} \ge 2$ query--key pairs, and
+        pair identity within a tile is carried by distinct beat frequencies;
+  \item the encoder is a fixed structure applied identically to every comb line,
+        with no per-frequency compensation of the written coefficients;
+  \item its non-calibratable cross-frequency error obeys
+        $\|G(f,g)-I\|_{\text{n.c.}} \simeq \Phi_{\text{eff}}|f-g|/f_c$;
+  \item the tolerated error is at most $\epsilon$;
+  \item the frequency plan consumes span $S \simeq 2.02\,P_{\text{tile}}\delta$;
+  \item and temporal resolution obeys $T \ge 1/\delta$.
+\end{enumerate}
+Then for a computation requiring $P$ pair scores in total,
+\begin{equation}
+  \boxed{\;
+  D\cdot T \;\gtrsim\; \frac{2.02\,P\,\Phi_{\text{eff}}}{\epsilon f_c}
+  \;=\; \frac{C_{\text{geom}}\,P\sqrt{d_k}}{\epsilon f_c},
+  \qquad C_{\text{geom}} \le \frac{2.02\pi}{2} \approx 3.2 \;}
+  \label{eq:dtbound}
+\end{equation}
+independently of $P_{\text{tile}}$, aperture, propagation distance or tiling.
+\end{proposition}
+
+The right-hand side contains an algorithm parameter ($P$, $d_k$), an accuracy
+budget ($\epsilon$), the carrier ($f_c$), and a geometric constant. We write
+$C_{\text{geom}}$ rather than a bare number because the chain
+$d_k \to N_F \to \Phi$ of \S\ref{sec:generator} uses a two-dimensional prolate
+mode-count scaling that is sensitive to aperture shape, eigenvalue threshold,
+dimensionality and polarisation; $C_{\text{geom}} \approx 3.2$ is the value for the
+geometry of Fig.~\ref{fig:generator} and Experiment~V1 determines it properly. The
+inequality in \eqref{eq:dtbound} runs the safe way, since
+$\Phi_{\text{eff}} \le \Phi$.
+
+Within the stated class, retiling moves cost between $D$ and $T$ and never reduces
+the product. This is Eq.~\eqref{eq:counting} with its axes priced: the counting
+relation says the pairs must go somewhere, and \eqref{eq:dtbound} says that
+trading detectors against time is a pure exchange at a rate fixed by the carrier.
+
+Hypotheses 1 and 2 are load-bearing, and each fails for a construction we can
+name. Sections~\ref{sec:class} and \ref{sec:predistort} take them in turn.
+
+\subsection{The architecture class, and a construction outside it}
+\label{sec:class}
+
+Hypothesis 1 requires at least two pairs per tile. Dropping it gives an explicit
+escape, and stating it is the cleanest way to fix the boundary of the claim.
+
+Assign one query--key pair to one tile, so $D = P$ and $P_{\text{tile}} = 1$. Place
+the query and key on the \emph{same} carrier and detect in balance:
+\begin{equation}
+  I_{\pm} = |{\pm}E_{q} + E_{k}|^2,
+  \qquad
+  I_{+} - I_{-} = 4\operatorname{Re}\!\int\! E_{q}^{*}E_{k}\,\dd A = 4\,q\cdot k .
+  \label{eq:spatialpair}
+\end{equation}
+There is no comb, no beat grid, no Fourier resolution condition, and --- since both
+operands share a carrier --- no cross-frequency Gram error at all. The readout time
+is set by detector bandwidth and by the signal-to-noise ratio, not by $1/\delta$.
+Equation~\eqref{eq:dtbound} does not apply, and the residual $2.02$ slots its span
+formula would assign to a single pair is an artefact of extrapolating a
+multiplexed construction to $P_{\text{tile}} = 1$.
+
+This construction is not a proposal. It pays $D = P$, which at prefill scale is
+$3.4\times10^{7}$ tiles, and it forfeits the entire point of frequency
+addressing --- which is to buy pair capacity without buying detectors. But it is a
+valid counterexample to any universal reading of \eqref{eq:dtbound}, and it locates
+the law correctly. Proposition~\ref{prop:scaling} does not describe free-space
+attention in general. It describes what \emph{frequency multiplexing costs}: the
+price of resolving many pairs per detector is a detector--time product that no
+retiling improves. The purely spatial corner sits off that frontier by paying the
+detector count in full.
+
+Between the two corners lie hybrid space--frequency designs, coded multi-shot
+recovery, and polarisation-diverse reception. Mapping that frontier --- rather than
+asserting a single point on it --- is Experiment~V1b.
+
+\subsection{Per-frequency predistortion}
+\label{sec:predistort}
+
+Hypothesis 2 is the more consequential one, and we know of no argument that it
+must hold.
+
+Write the realised encoder at frequency $f$ as $A(f) = U(f)\Mm(f)$, the map from
+feed drives to the field at the detector plane. Section~\ref{sec:bound} has assumed
+the raw token coefficients are written directly into this map. They need not be.
+The analogue coefficient bank of \S\ref{sec:cachecost} already stores an
+independently programmable complex value for every feed, tone, token and dimension
+--- so it can equally store a \emph{corrected} vector. Applying a fixed,
+frequency-dependent correction $C(f)$ at write time, the radiated field becomes
+$A(f)C(f)x$, and the design goal is
+\begin{equation}
+  A(f)\,C(f) \;\approx\; M_0
+  \qquad\text{for a common target isometry } M_0,
+  \label{eq:predistort}
+\end{equation}
+which makes $G_{ij} = M_0^{\dagger}M_0 = I$ for \emph{every} pair of comb lines,
+by construction.
+
+The cost is small. $C(f) = A(f)^{+}M_0$ is computed once per comb line and stored:
+$B d_k^2 = 262{,}144$ fixed numbers for $B = 64$. At write time a token costs one
+$d_k \times d_k$ multiply, $d_k^2 = 4096$ operations --- against the $Nd_k
+= 5.2\times10^5$ of a single decode step, that is \textbf{0.8\,\%}. It does not
+require re-reading the cache, since it is applied when a token is written and never
+again.
+
+Two things could still make this fail, and both are measurements rather than
+arguments.
+
+\paragraph{Conditioning.} $C(f)$ is well-behaved only where $A(f)$ is well
+conditioned on the target subspace. Since propagation is unitary and the encoder is
+close to an isometry, the condition number should be near unity for well-confined
+modes --- but the modes near the aperture cutoff have $\lambda_n < 1$, and
+equalising them requires gain $\lambda_n^{-1/2}$ with the noise penalty of
+Remark~\ref{rem:rescale}. Predistortion converts a phase-error problem into a
+noise-amplification problem.
+
+\paragraph{Range.} Equation~\eqref{eq:predistort} is solvable only if $M_0$'s range
+lies within $A(f)$'s reachable subspace at every $f$ in the plan. Over a few percent
+of fractional bandwidth at high Fresnel number there should be headroom, since far
+more modes are available than the $d_k$ used. Whether the residual
+$\|A(f)C(f) - M_0\|$ is small enough to matter is exactly what Experiment~V0b
+measures.
+
+\medskip
+\noindent We therefore do not claim that dispersion is an unavoidable cost of
+frequency-addressed attention. We claim that it is a cost \emph{unless} the
+architecture predistorts, that predistortion is cheap in arithmetic, and that its
+true price is conditioning and noise rather than phase. If V0b shows the residual
+is small and the gain modest, Proposition~\ref{prop:scaling} loses most of its
+force and the interesting constraint moves to the noise budget. That would be a
+useful result, and we would rather find it than defend the law.
+
+\subsection{The two regimes separate}
+\label{sec:regimescale}
+
+Because \eqref{eq:dtbound} scales with the \emph{pair count} rather than with
+context directly, it distinguishes the two geometries of \S\ref{sec:regimes}
+sharply --- and this is where the pair-resolved architecture's real boundary lies.
+
+Numerical values below take $\Phi_{\text{eff}} = \Phi$ and
+$C_{\text{geom}} = 3.2$, i.e.\ the most pessimistic reading of
+\S\ref{sec:calibratable} and \S\ref{sec:bound}; V0 and V1 can only move them
+downward.
+
+\paragraph{Prefill: $P = N^2/2$.} All causal pairs in one radiation window, tiles
+of $n_q = n_k = B$:
+\begin{equation}
+  D\cdot T \;\gtrsim\; \frac{1.01\,N^2\Phi_{\text{eff}}}{\epsilon f_c}
+  \;=\; \frac{C_{\text{geom}}}{2}\frac{N^2\sqrt{d_k}}{\epsilon f_c}
+  \;\approx\; 0.6~\text{tile\,s}
+  \label{eq:prefillbound}
+\end{equation}
+at the reference configuration. Table~\ref{tab:exchange} walks along it: the
+product is invariant, and every operating point is unaffordable in one factor or
+the other. Eight thousand tiles buys a 74\,$\mu$s readout; a 1\,$\mu$s readout
+costs six hundred thousand.
+
+\paragraph{Decode: $P = N$.} One new query against $N$ cached keys, tiles of
+$n_q = 1$, $n_k = B$:
+\begin{equation}
+  D\cdot T \;\gtrsim\; \frac{2.02\,N\Phi_{\text{eff}}}{\epsilon f_c}
+  \;\approx\; 1.5\times10^{-4}~\text{tile\,s},
+  \label{eq:decodebound}
+\end{equation}
+four thousand times smaller. At $B = 64$ this is $D = 128$ receiver channels and
+$T \ge 1.2\,\mu$s; carrying the five query heads and three global layers
+sequentially gives $17\,\mu$s per token, or some $5.7\times10^4$ tokens per second.
+\emph{The law does not bind in decode}, even before predistortion.
+
+This cuts against the direction of the argument.
+Dispersion does not forbid pair-resolved attention as such. It penalises computing
+$N^2/2$ pair scores in one radiation window --- the one-shot prefill parallelism
+that made the architecture attractive in the first place. Pair-resolved
+\emph{decode} is $O(N)$ per step, reuses hardware across steps, and survives this
+bound comfortably. What limits it is elsewhere: the coefficient bank of
+\S\ref{sec:cachecost}, which needs one analogue cell per cached number, and the
+held state of \S\ref{sec:budget}, which is the quantity the memory-bandwidth
+argument was about all along.
+
+\begin{table}[h]
+\centering\small
+\caption{The exchange along the prefill bound, Eq.~\eqref{eq:prefillbound}.
+$N = 8192$, $d_k = 64$, $\epsilon = 0.05$\,rad, $f_c = 28$\,GHz. The permitted
+comb span is $\epsilon f_c/\Phi = 111$\,MHz in every row; $B$ decides only how it
+is divided between resolution and channel count.}
+\label{tab:exchange}
+\begin{tabular}{rrrrr}
+\toprule
+$B$ & $D = (N/B)^2/2$ & $\delta$ & $T$ & $D\cdot T$ \\
+\midrule
+  8 & 524{,}288 & 862\,kHz  & 1.2\,$\mu$s   & 0.61 \\
+ 16 & 131{,}072 & 215\,kHz  & 4.6\,$\mu$s   & 0.61 \\
+ 32 &  32{,}768 & 53.9\,kHz & 18.6\,$\mu$s  & 0.61 \\
+ 64 &   8{,}192 & 13.5\,kHz & 74.3\,$\mu$s  & 0.61 \\
+128 &   2{,}048 & 3.4\,kHz  & 297\,$\mu$s   & 0.61 \\
+256 &     512   & 0.8\,kHz  & 1188\,$\mu$s  & 0.61 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig11_dispersive_bound.pdf}
+\caption{The scaling law of Proposition~\ref{prop:scaling}. Each curve is a
+hyperbola $D\cdot T = \text{const}$, the constant set by the pair count and the
+carrier; within the stated architecture class no retiling moves an operating point
+off its curve. Points mark block sizes. The shaded region is excluded by a 1\,ms
+token interval shared across five query heads and three global-attention layers,
+and the prefill configuration at $B = 64$ sits on its boundary while decode has
+nearly two decades of margin. The two lower curves are worth comparing directly:
+$P = N$ at 28\,GHz and $P = N^2/2$ at 1550\,nm differ by only $1.7\times$, so
+serial reuse at millimetre wave buys about what four orders of magnitude of
+carrier would buy in one shot. Values use the pessimistic reading
+$\Phi_{\text{eff}} = \Phi$.}
+\label{fig:dtbound}
+\end{figure}
+
+Equation~\eqref{eq:dtbound} subsumes the time--bandwidth relation
+$T\times\text{span} \sim B^2$ that one obtains by treating the span as a free
+parameter. Once the span is itself bounded by dispersion, $B$ drops out and the
+statement strengthens from a per-detector constraint to a system-level one.
+
+\subsection{The carrier choice is not free}
+\label{sec:carrier}
+
+Because $\Phi$ is fixed by $d_k$ rather than by wavelength --- the apparatus is
+scaled geometrically to support the same mode count in either regime, so $N_F$
+and hence $\Phi$ are invariant --- the constant in \eqref{eq:dtbound} scales as
+$1/f_c$.
+
+\begin{table}[h]
+\centering\small
+\caption{The prefill bound across carriers. $N = 8192$, $d_k = 64$,
+$\epsilon = 0.05$\,rad.}
+\label{tab:carriers}
+\begin{tabular}{lrrr}
+\toprule
+Carrier & $D\cdot T$ (tile\,s) & $T$ at $D = 8192$ & $D$ for $T = 1\,\mu$s \\
+\midrule
+28\,GHz  & $6.1\times10^{-1}$ & 74\,$\mu$s & 608{,}000 \\
+300\,GHz & $5.7\times10^{-2}$ & 6.9\,$\mu$s & 56{,}800 \\
+30\,THz  & $5.7\times10^{-4}$ & 69\,ns & 568 \\
+1550\,nm & $8.8\times10^{-5}$ & 11\,ns & 88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This qualifies the argument begun in \S\ref{sec:why28}. Within the class of
+Proposition~\ref{prop:scaling}, the phase stability required scales as $\lambda$
+while pair-addressing capacity scales as $1/\lambda$, so the coherence advantage
+and the addressing cost are the same axis rather than two independent budgets. At
+28\,GHz the prefill law binds hard at the reference model's maximum context; at
+telecom carrier it does not bind at all --- but there the field-synthesis problem
+of \S\ref{sec:generator}, which 28\,GHz was chosen to avoid, returns in full.
+
+We stop short of concluding that no favourable wavelength exists. Only one side of
+that trade is quantified here. We have a $1/f_c$ law for addressing; we have no
+corresponding cost law for field synthesis --- no expression for energy per
+generated spatial mode, modulator count, fabrication tolerance, calibration
+burden or phase-stability cost as a function of wavelength. Without both curves
+the crossover cannot be located, and sub-THz, THz, mid-infrared and
+active-metasurface regimes cannot be excluded. The defensible statement is:
+
+\begin{quote}
+In the uncompensated encoder studied here, raising the carrier reduces the
+detector--time burden, while practical field synthesis is presently easier at
+millimetre wave. The crossover between those two costs is unquantified, and
+locating it requires a field-synthesis cost law this paper does not supply.
+\end{quote}
+
+\subsection{What would relax it}
+\label{sec:relax}
+
+Three routes relax \eqref{eq:dtbound}, and they are not equally explored.
+
+\paragraph{Predistortion} (\S\ref{sec:predistort}) attacks hypothesis 2 and is the
+most promising, because the hardware it needs is already required for the cache.
+
+\paragraph{A different tiling} (\S\ref{sec:class}) attacks hypothesis 1 by paying
+detectors instead of time.
+
+\paragraph{A less dispersive encoder} attacks $\Phi_{\text{eff}}$, which enters
+linearly. Here we must be more careful than the previous draft was. A true time
+delay gives $\phi(f) = 2\pi f\tau$ --- phase \emph{proportional} to frequency,
+which is the very scaling identified as the problem. True-time-delay networks help
+in beamforming because they hold the \emph{beam angle} invariant, not the aperture
+phase, so naming them as an escape without saying what is to be held invariant is
+ambiguous. The requirement is properly stated on the realised operator:
+
+\begin{quote}
+Realise a fixed structure whose effective map at the detector,
+$A(f) = U(f)\Mm(f)$, is constant over the comb span to within $\epsilon$ ---
+by phase shifters, true delays, resonant compensation, multi-plane conversion,
+dispersion-engineered metasurfaces, or predistortion, indifferently.
+\end{quote}
+
+Note also that hypothesis 3's path-length model is not universal for fixed wave
+hardware. Resonant responses, wrapped phase profiles, coupled-resonator
+structures and dispersive metasurfaces have other dispersion relations, some
+flatter. A genuinely architecture-independent statement would need a
+delay--bandwidth or Bode--Fano-type limitation on how flat a passive $A(f)$ can be
+over a given fractional bandwidth at given mode count. We do not have one, and its
+absence is why Proposition~\ref{prop:scaling} is conditional.
+
+\subsection{Scope and sensitivity}
+\label{sec:scope}
+
+\emph{(i)} $\epsilon$ is an assumed budget, not a derived quantity, and
+$D\cdot T \propto 1/\epsilon$, so it scales every number in this section. The map
+from Gram error to score error to attention output to model quality is unmodelled;
+Experiment~V5 fixes it. Table~\ref{tab:epssens} should be read as a sensitivity
+study rather than a feasibility verdict.
+
+\begin{table}[h]
+\centering\small
+\caption{Sensitivity of the prefill result to the assumed error budget.
+$N = 8192$, $d_k = 64$, $f_c = 28$\,GHz, $\Phi_{\text{eff}} = \Phi$.}
+\label{tab:epssens}
+\begin{tabular}{rrrr}
+\toprule
+$\epsilon$ (rad) & $D\cdot T$ (tile\,s) & $T$ at $D = 8192$ & relative \\
+\midrule
+0.01 & 3.04 & 371\,$\mu$s & $5\times$ worse \\
+0.02 & 1.52 & 186\,$\mu$s & $2.5\times$ worse \\
+0.05 & 0.61 & 74\,$\mu$s  & baseline \\
+0.10 & 0.30 & 37\,$\mu$s  & $2\times$ better \\
+0.25 & 0.12 & 15\,$\mu$s  & $5\times$ better \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{(ii)} The constant uses peak excursion and full comb span and is pessimistic
+by an $O(1)$ factor; an RMS treatment over the realised plan would reduce it
+without changing the scaling. Combined with $\Phi_{\text{eff}} \le \Phi$ and the
+$C_{\text{geom}}$ uncertainty of \S\ref{sec:bound}, the constant should be regarded
+as known to within perhaps an order of magnitude, and the \emph{scaling} as the
+robust part.
+
+\emph{(iii)} The law is stated per query head; the unassigned index $h$ of
+Remark~\ref{rem:unassigned} multiplies $T$ or $D$ by a further factor of five.
+
+\emph{(iv)} The ``repeatability, not accuracy'' argument of
+\S\ref{sec:generator} absorbs a fixed distortion into training. Per
+\S\ref{sec:calibratable} it absorbs the global and per-mode phase for free; what it
+cannot absorb by calibration alone is $\Delta_{ij}$, and absorbing \emph{that} by
+retraining would forfeit Architecture~I's one advantage over Architecture~II,
+namely that a pretrained model transfers unchanged.
+
+%=======================================================================
+\section{Two architectures}
+\label{sec:arch}
+
+The preceding sections describe machinery for one target. Section~\ref{sec:value}
+shows that the natural completion of that machinery is a different target. Rather
+than present the second as a repair for the first, we state both and compare
+them (Fig.~\ref{fig:arch}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig7_two_architectures.pdf}
+\caption{The two architectures. Architecture~I resolves every token pair and
+\emph{targets} softmax attention --- the post-softmax value path is not specified
+here (\S\ref{sec:open}, item~4); Architecture~II maintains a key--value state and
+computes unnormalised bilinear attention, with its physical state hardware
+likewise unspecified. The scores never exist in II, so per-query normalisation is
+unavailable there --- these are different algorithms.}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Architecture I --- pair-resolved.} All $N$ keys radiate; interference
+produces $\sim\!N^2/2$ beat channels; scores are read individually, normalised
+per query, and used to weight values. \emph{Targets} softmax attention exactly, so
+that a pretrained model would transfer without retraining. Requires the comb plan
+(\S\ref{sec:combplan}), the tiling (\S\ref{sec:tiling}), and a value path that
+survives \S\ref{sec:value}.
+
+We write ``targets'' rather than ``reproduces'' deliberately. The optical stage
+produces \emph{scores}. Softmax requires all scores for query $i$, then
+normalisation, then a weighted sum over values --- and \S\ref{sec:norm} places
+normalisation in electronics, after which the weighted values must be formed
+somewhere. That post-softmax value path is not specified or costed in this paper
+(\S\ref{sec:open}, item 3), so Fig.~\ref{fig:dataflow}'s ``exactly two
+conversions'' describes the score path, not a complete attention output.
+
+\paragraph{Architecture II --- key--value state.} Each token contributes a
+rank-one update $S \mathrel{+}= v_j k_j^{\!\top}$; $S$ is held as analogue state;
+a query is applied by a single matrix--vector product. No pair is ever resolved.
+Computes \emph{unnormalised bilinear} attention, Eq.~\eqref{eq:reassoc}; practical
+linear attention adds a feature map $\phi$ and a normalisation state
+$z = \sum_j \phi(k_j)$, in which case the state is $r \times d_v$ for feature
+dimension $r$, and some softmax approximations require $r > d_k$. The model
+requires distillation rather than direct transfer.
+
+\begin{remark}[Architecture II is specified more weakly than Architecture I]
+\label{rem:asymmetry}
+Architecture~I is given explicit frequencies, detector counts, timing and
+fan-out. Architecture~II is given a state matrix, a rank-one update and a
+matrix--vector product --- an algorithmic block diagram, not a physical
+architecture. The update touches $d_k d_v = 8192$ analogue cells per token, and
+calling that ``one rank-one operation'' is algebraically correct while concealing
+the hardware question of how those products are formed and accumulated. The
+comparison below is therefore asymmetric in the pair-resolved architecture's
+disfavour, and \S\ref{sec:program} places a concrete state technology on the
+critical path.
+\end{remark}
+
+\subsection{Resources, separated by regime}
+\label{sec:budget}
+
+Prefill and decode are different geometries (\S\ref{sec:regimes}), and a single
+table that mixes them is misleading in both directions. The memory-bandwidth
+argument of \S\ref{sec:intro} is a \emph{decode} argument: at each step one new
+query is compared against $N$ cached keys, which is $O(N)$ scores, not $O(N^2)$.
+The $\sim\!N^2/2$ detector tiling is a \emph{prefill} design: all causal pairs for
+all prompt tokens in one radiation window. We therefore give two tables,
+Table~\ref{tab:decode} for decode and Table~\ref{tab:prefill} for prefill.
+
+\begin{table}[h]
+\centering\small
+\caption{Decode, per generated token. $N = 8192$, $B = 64$, $d_k = 64$,
+$d_v = 128$, one head group. Held state for Architecture~I counts keys
+\emph{and} values, both of which exact attention requires.}
+\label{tab:decode}
+\begin{tabular}{lrr}
+\toprule
+& Architecture I & Architecture II \\
+\midrule
+Held state: keys                & $Nd_k = 524{,}288$ & --- \\
+Held state: values              & $Nd_v = 1{,}048{,}576$ & --- \\
+Held state: total               & $1{,}572{,}864$ & \textbf{8{,}192} \\
+Scaling with $N$                & linear          & \textbf{constant} \\
+Receiver channels               & $\sim$128       & $\sim$128 \\
+Readout time (Eq.~\ref{eq:decodebound}) & $\gtrsim 1.2\,\mu$s & set by MVM settling \\
+Analogue coefficient cells      & $N(d_k{+}d_v)$  & \textbf{$d_kd_v$} \\
+Comb construction               & required        & not needed \\
+Per-query normalisation         & available       & unavailable \\
+Target                          & softmax attention & unnormalised bilinear \\
+Model-side cost                 & none            & distillation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Prefill, per prompt. Architecture~II cannot produce all causal outputs
+from one final state and requires a sequential recurrence or a parallel prefix
+scan; the constant-state description is a decode property.}
+\label{tab:prefill}
+\begin{tabular}{lrr}
+\toprule
+& Architecture I & Architecture II \\
+\midrule
+Total pair work $P$             & $\sim N^2/2$    & $\sim N$ rank-one updates \\
+Detector tiles, one-shot        & $(N/B)^2/2 = 8{,}192$ & $\sim$128 \\
+$D\cdot T$ floor (Eq.~\ref{eq:prefillbound}) & 0.61 tile\,s & not pair-limited \\
+Parallel prefix structure       & not required    & \textbf{required} \\
+Fan-out per tile                & $-78$\,dB       & not applicable \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three corrections to earlier accounting are embedded in these tables and deserve
+naming.
+
+\paragraph{Values are part of the cache.} Exact attention holds $Nd_v$ values as
+well as $Nd_k$ keys, and in the reference model values are twice the size of keys.
+The complete content state is $N(d_k + d_v) = 1{,}572{,}864$ numbers against the
+state form's $d_k d_v = 8192$, a ratio of $192$ rather than $64$. This strengthens
+the state-form case, but the earlier figure was not a key--value comparison.
+Correspondingly, if values remain in electronic memory and are read after
+normalisation, most of the original bandwidth problem survives regardless of what
+happens to the keys.
+
+\paragraph{Detector count does not differ in decode.} At $B = 64$ a single query
+block against $N/B = 128$ key blocks needs $\sim\!128$ receiver channels --- the
+same order as Architecture~II. The factor-of-64 detector gap reported previously
+compared Architecture~I's prefill against Architecture~II's decode. The state-form
+advantage is real but it is an advantage in \emph{held state}, which is the
+quantity the memory-bandwidth argument is about, not in channel count.
+
+\paragraph{Fan-out dilutes on both sides in prefill.} A block-pair tile receives a
+query block split $R = N/B$ ways \emph{and} a key block split comparably, and each
+block's power is further divided among its $B$ tones. Since the beat amplitude
+scales as $\sqrt{P_qP_k}$, each side contributes $1/(RB)$ to amplitude and the
+per-pair beat power carries $1/(RB)^2 = -78.3$\,dB at $N = 8192$ --- not the
+$-57.2$\,dB obtained from $1/(RB^2)$, which omits one side's spatial split. In
+decode the asymmetry helps: the single query is split $R$ ways but carries one
+tone, and each key block reaches exactly one tile, giving $1/(RB) = -39.1$\,dB.
+The 21\,dB prefill correction propagates into launch power, integration time and
+feasible context. We treat even the corrected numbers as provisional pending the
+field-amplitude derivation of Experiment~V4, which should start from
+$i_{ij}(t) = 2\mathcal{R}\sqrt{P_{q,ij}P_{k,ij}}\,(q_i\!\cdot\!k_j)
+\cos(\Omega_{ij}t + \phi_{ij})$ rather than from informal power fractions.
+
+\subsection{Physical footprint}
+\label{sec:footprint}
+
+One quantity absent from both tables may bind before any of them. By
+\S\ref{sec:tiling} each tile must be large enough that $d_k$ modes survive
+propagation without spilling into its neighbour --- a Fresnel-number condition,
+$N_F \simeq \sqrt{d_k}/2 \approx 4$, hence a tile half-width
+$a = \sqrt{N_F \lambda z}$. Table~\ref{tab:footprint} evaluates it.
+
+\begin{table}[h]
+\centering\small
+\caption{Detector-plane area at $N = 8192$, $B = 64$, $\lambda = 10.7$\,mm,
+before spacing, routing, feeds, shielding or path-length control. Prefill needs
+$(N/B)^2/2 = 8192$ causal tiles; decode needs $N/B = 128$.}
+\label{tab:footprint}
+\begin{tabular}{rrrrr}
+\toprule
+Propagation $z$ & Tile half-width $a$ & Tile area & Prefill total & Decode total \\
+\midrule
+0.10\,m & 0.065\,m & 0.017\,m$^2$ & 140\,m$^2$  & 2.2\,m$^2$ \\
+0.25\,m & 0.104\,m & 0.043\,m$^2$ & 351\,m$^2$  & 5.5\,m$^2$ \\
+0.50\,m & 0.146\,m & 0.086\,m$^2$ & 702\,m$^2$  & 11\,m$^2$ \\
+1.00\,m & 0.207\,m & 0.171\,m$^2$ & 1404\,m$^2$ & 22\,m$^2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This is the area of \emph{one representative geometry}, not a proven lower bound:
+it assumes equal-aperture tiles sized by the Fresnel condition of
+\S\ref{sec:slepian}, and a different tiling, aperture shape or mode-packing
+strategy would give a different constant. What it does show is the gap between
+regimes. A decode engine is a few square metres of detector plane --- a large
+optical table, unremarkable for a laboratory instrument. A one-shot prefill engine
+is $10^2$ to $10^3$\,m$^2$ of coherent, phase-stable aperture.
+
+Shrinking $z$ shrinks the tiles, and the scalar mode analysis of
+\S\ref{sec:slepian} does not itself forbid this --- near-field propagation remains
+computable by angular-spectrum, Fresnel or full-wave methods. The practical limits
+come from elsewhere: reactive near fields, mutual coupling between feeds, finite
+feed and mask thickness, routing volume, and the breakdown of the scalar
+approximation. Where those bite is not established here. One tile is ordinary
+hardware; eight thousand mode-preserving channels, coherently combined and routed,
+are not.
+
+\subsection{Where this leaves the two architectures}
+
+Proposition~\ref{prop:scaling} does not say that Architecture~I is impossible, and
+the regime separation of \S\ref{sec:regimescale} says something more specific than
+``expensive''. Table~\ref{tab:whichbinds} collects the four costs by regime.
+
+\begin{table}[h]
+\centering\small
+\caption{Where each obstruction binds. Only the coefficient bank and the held
+state survive into decode --- and those are precisely the quantities the
+memory-bandwidth argument of \S\ref{sec:intro} is about.}
+\label{tab:whichbinds}
+\begin{tabular}{lll}
+\toprule
+Obstruction & Prefill & Decode \\
+\midrule
+$D\cdot T$ law (\S\ref{sec:bound})         & 0.61 tile\,s --- binds hard & $1.5\times10^{-4}$ --- slack \\
+Footprint (\S\ref{sec:footprint})          & $10^2$--$10^3$\,m$^2$       & $2$--$22$\,m$^2$ \\
+Fan-out (\S\ref{sec:budget})               & $-78$\,dB                   & $-39$\,dB \\
+Coefficient bank (\S\ref{sec:cachecost})   & $N(d_k{+}d_v)$, replicated  & $N(d_k{+}d_v)$ cells \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three of the four are artefacts of computing every pair at once. They vanish under
+serial reuse, and with them the case against pair-resolved attention as an
+algorithm. What does not vanish is the coefficient bank: for the persistence claim
+of \S\ref{sec:cachecost} to hold, every cached number must occupy its own analogue
+cell, so Architecture~I in decode is an in-memory machine whose cell count
+\emph{is} the key--value cache, $1.57\times10^6$ per head group.
+
+Architecture~II's state is small, fixed in size, updated by rank-one operations and
+applied by a matrix--vector product, and it needs $d_kd_v = 8192$ cells ---
+$192\times$ fewer. The preference for the state form does not rest on detector
+counts, which are comparable in decode, nor on the $D\cdot T$ law, which decode
+escapes. It rests on held state, which is where the memory-bandwidth argument said
+it should rest.
+
+That preference has a price. Architecture~II
+computes a weaker function, requires distillation, forfeits per-query
+normalisation, needs a prefix scan in prefill, and --- per
+Remark~\ref{rem:asymmetry} --- has not been specified to the same physical depth
+as the architecture it is being preferred over. Whether the trade is acceptable is
+a model-side question this paper does not settle, and whether free-space optics
+adds anything over an electronic or crossbar implementation of the same recurrence
+is a question \S\ref{sec:program} places on the critical path.
+
+\PLACEHOLDER{End-to-end parameter set for both architectures: optical power,
+splitting loss, responsivity, shot and thermal noise, effective bits per score,
+conversion counts, latency and energy per token, against a digital baseline.}
+
+%=======================================================================
+\section{What remains unsolved}
+\label{sec:open}
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+  \item \textbf{Whether the scaling law survives predistortion.} The most
+        important open question in the paper. Section~\ref{sec:predistort} shows
+        the correction is cheap in arithmetic and uses hardware the architecture
+        already needs; what is unknown is the conditioning of $A(f)$ on the target
+        subspace, the residual $\|A(f)C(f) - M_0\|$, and the noise amplification
+        the equalisation costs. If the residual is small,
+        Proposition~\ref{prop:scaling} loses most of its practical force.
+  \item \textbf{The non-calibratable fraction $\Phi_{\text{eff}}/\Phi$.} Per
+        \S\ref{sec:calibratable}, global and per-mode phase are removable by the
+        calibration the receiver needs anyway, and only off-diagonal mixing
+        corrupts the inner product irreducibly. The fraction is unmeasured, and
+        every constant in \S\ref{sec:bound} scales with it.
+  \item \textbf{A dispersion bound that is not architecture-specific.} Hypothesis 3
+        of Proposition~\ref{prop:scaling} assumes a path-length phase response.
+        Resonant, wrapped, coupled-resonator and dispersion-engineered structures
+        obey other relations. Whether a delay--bandwidth or Bode--Fano-type
+        argument limits how flat a passive $A(f)$ can be, over a given fractional
+        bandwidth at given mode count, is open --- and its absence is exactly why
+        the main result is conditional rather than a theorem.
+  \item \textbf{A field-synthesis cost law versus wavelength.} Needed to close the
+        carrier argument of \S\ref{sec:carrier}: energy per generated spatial mode,
+        modulator count, fabrication tolerance, calibration and phase-stability
+        cost as functions of $\lambda$. Without it the $1/f_c$ addressing law
+        cannot be traded against anything and no crossover can be located.
+  \item \textbf{Field synthesis.} Assumed throughout
+        (\S\ref{sec:generator}). Requirement: a process whose output lies in the
+        column space of $\Mm$ and is \emph{repeatable}; accuracy is negotiable,
+        repeatability is not. Tractable at 28\,GHz in principle; unbuilt.
+  \item \textbf{The mode converter.} \S\ref{sec:generator} assumes one fixed mask
+        converts the plane-wave family to the Slepian family. A single thin screen
+        applies one common multiplicative function to every incident mode and
+        cannot in general realise an arbitrary $d_k \times d_k$ unitary; a
+        multi-plane or volumetric converter may be required, and its plane count,
+        pixel count and bandwidth are uncounted. Remark~\ref{rem:planewaves}
+        argues the correction is small at the stated Fresnel number, which makes
+        this a question about scaling to optical wavelengths rather than about the
+        28\,GHz rig.
+  \item \textbf{Value mixing in Architecture~I.} Proposition~\ref{prop:ordering}
+        excludes the single-detection route under a linear encoding. Neither
+        escape (\S\ref{sec:value}) is priced, and neither produces
+        $\operatorname{softmax}_j(q_i^{\!\top}\!k_j)v_j$: the ``content enters
+        twice'' route yields the \emph{unnormalised} $(q_i^{\!\top}\!k_j)v_j$,
+        because the softmax coefficient does not exist until every score for query
+        $i$ has been detected and the row normalised. A complete architecture
+        needs a second value stage, with its own storage, conversions and data
+        movement. Until it exists, Architecture~I targets rather than reproduces
+        softmax attention.
+  \item \textbf{Signed-score recovery and calibration.} Field quadrature carries
+        the sign, but a magnitude spectrum does not: recovery needs coherent I/Q
+        demodulation, a phase reference per beat, and calibration of source, feed,
+        propagation, tile-path, IQ-imbalance and LO phase-noise contributions. The
+        measured coefficient is $(q_i^{\!\top}\!k_j)\,e^{\ii(\theta_{g_j} -
+        \theta_{f_i})}$ times propagation and receiver phase, and a shared LO
+        gives mutual coherence without removing frequency-dependent path phase.
+        This may double the receiver count.
+  \item \textbf{The query-head index.} The construction of \S\ref{sec:pairs}
+        addresses token pairs. Within a head group five query heads share one key
+        field, and that third index has no assigned physical axis. It costs
+        fivefold in shots, space, or bandwidth.
+  \item \textbf{Noise floor and RF nonlinearity.} Idealised suppression figures
+        are noiseless. The physical limit is common-mode rejection plus shot
+        noise, compounded with the fan-out of \S\ref{sec:budget}. A multitone
+        transmitter also has high peak-to-average ratio, and third-order
+        intermodulation products such as $2f_a - f_b$ land in valid beat slots ---
+        so spurious-free dynamic range over thousands of tones, not bandwidth
+        alone, may set the context limit.
+  \item \textbf{Architecture~II's physical state.} Per
+        Remark~\ref{rem:asymmetry}, the rank-one update touches $d_kd_v = 8192$
+        cells per token and no technology is named. Cell type, signed and complex
+        weights, update linearity, write noise, endurance, drift, retention and
+        precision are all unspecified, as is whether the readout matrix--vector
+        product is diffractive, crossbar, metasurface or hybrid.
+  \item \textbf{Spectral budget.} Frequency serves head separation, query
+        tagging and key tagging simultaneously. One unified allocation with guard
+        bands, comb stability and the generator's dispersion tolerance has not
+        been computed.
+  \item \textbf{End-to-end accuracy.} Whether either architecture reproduces the
+        reference model's behaviour under realistic error is untested, and the map
+        from cross-frequency phase error to model behaviour --- which fixes
+        $\epsilon$, and hence every number in \S\ref{sec:bound} --- is unmodelled.
+\end{enumerate}
+
+%=======================================================================
+\section{Validation programme}
+\label{sec:program}
+
+The ordering is by decisiveness per unit cost, not by pipeline position. The first
+two experiments can retire or rescale the paper's central claim before any
+end-to-end simulation is attempted, and each carries an explicit kill criterion.
+
+\paragraph{V0 --- cross-frequency Gram decomposition.} \emph{The first experiment,
+and the one Proposition~\ref{prop:scaling} rests on.} Compute
+$G_{ij} = \Mm(f_i)^{\dagger}U(f_i)^{\dagger}U(g_j)\Mm(g_j)$ over the realised
+frequency plan and decompose it per Eq.~\eqref{eq:gramsplit} into global phase,
+per-mode phase, singular-value spread and off-diagonal mixing, as functions of tone
+separation, fractional bandwidth, aperture, propagation distance and mask design.
+Report the calibration residual separately from the raw error. This replaces the
+estimate of Eq.~\eqref{eq:disperror} with a measured $\Phi_{\text{eff}}$ and its
+ratio to $\Phi$.
+\emph{Kill criterion:} if non-calibratable off-diagonal leakage stays below
+$-30$\,dB across the span required for $B = 64$, the premise of
+Proposition~\ref{prop:scaling} fails and the dispersion argument is withdrawn.
+
+\paragraph{V0b --- predistortion.} \emph{Runs immediately after V0 and may retire
+the main result.} For each comb line solve
+$C(f) = \arg\min_C\|A(f)C - M_0\|$ and report the residual, the condition number
+of $A(f)$ on the target subspace, the required coefficient dynamic range, and the
+noise amplification implied by the equalisation gains. \emph{Kill criterion:} if
+the residual falls below the V0 error and the gain spread is under a few dB, then
+per-frequency predistortion defeats hypothesis 2, and
+Eq.~\eqref{eq:dtbound} is retired as a practical constraint and retained only as a
+statement about uncompensated encoders.
+
+\paragraph{V1 --- encoder realisability.} Compare one phase mask, two planes,
+several diffractive planes, a volumetric converter and a dispersion-engineered
+metasurface on mode fidelity, achievable $\Phi_{\text{eff}}$, bandwidth, area and
+loss. Determine $C_{\text{geom}}$ properly, including aperture shape, eigenvalue
+threshold, dimensionality and polarisation, replacing the estimate of
+\S\ref{sec:bound}.
+
+\paragraph{V1b --- architecture-class audit.} Map the frontier
+\S\ref{sec:class} identifies rather than asserting one point on it: compare
+frequency-addressed multi-pair tiles, one-pair spatial tiles, hybrid
+space--frequency designs, coded multi-shot recovery and polarisation-diverse
+reception on detector count, readout time, area and noise. State for each which
+hypothesis of Proposition~\ref{prop:scaling} it violates and what it pays instead.
+
+\paragraph{V2 --- cache implementation audit.} Settle \S\ref{sec:cachecost}
+separately for decode and prefill: logical coefficients, \emph{physical} cells
+including I/Q and precision duplication, replication across tiles, continuous read
+bandwidth, update bandwidth, DAC sample rate, RF chain count and energy per token,
+for waveform replay, NCO bank and analogue tone bank. \emph{Kill criterion:} if
+generating the persistent fields costs reads or arithmetic comparable to the
+electronic baseline --- as the corrected decode figure of $1.4\times$ already
+suggests for replay --- that implementation is retired, and if all three fail so is
+the memory-bandwidth motivation.
+
+\paragraph{V3 --- pair addressing.} Verify the repaired frequency plan
+(Eq.~\ref{eq:combplan}): all $n_qn_k$ query--key channels distinct under folded
+detection; self-beats confined below the query--key band; guard-band inflation
+over the floor measured; both the prefill ($n_q = n_k = B$) and decode
+($n_q = 1$) geometries. Include receiver I/Q, image rejection, phase calibration
+and spurious intermodulation.
+
+\paragraph{V4 --- finite-aperture basis and noise.} Eigenspectrum of the
+propagate-and-truncate operator at the device geometry, fixing the Slepian
+encoding; usable mode count versus Fresnel number; per-tile pixel budget, with a
+plane-wave encoding as baseline. Then the full noise model: shot and thermal
+noise, receiver noise figure, LO phase noise, DAC quantisation, IQ imbalance, PA
+compression, PAPR, third-order intermodulation and calibration drift, derived from
+field amplitudes rather than power fractions. \emph{Kill criterion:} effective
+score precision below 6 bits at the corrected fan-out.
+
+\paragraph{V5 --- value path.} Both routes of \S\ref{sec:value}, measured against
+the exact attention output, and the complete post-softmax chain: score detection,
+electronic normalisation, value access, weighted summation. Count all values and
+all conversions. Do not treat $(q^{\!\top}\!k)v$ as a softmax value path.
+
+\paragraph{V6 --- Architecture~II's physical state.} Choose one concrete state
+technology and demonstrate signed $8192$-cell rank-one updates, accumulation error
+over context, drift, readout MVM, normalisation state and inter-sequence reset ---
+the specification Remark~\ref{rem:asymmetry} says is missing.
+
+\paragraph{V7 --- model-level tolerance, comparison and digital baseline.} First
+determine $\epsilon$ from the model rather than assuming it: inject controlled
+Gram perturbations of each type in Eq.~\eqref{eq:gramsplit} and measure where
+attention output and downstream quality degrade, which converts
+Table~\ref{tab:epssens} from a sensitivity study into a result. Then substitute the
+measured physical score and value errors into the pretrained model for
+Architecture~I; distil the selected state form for Architecture~II; report
+perplexity, passkey retrieval, long-context recall and generation quality. Compare
+throughput and energy per token against GPU exact attention, electronic linear
+attention, a memristor crossbar and an integrated photonic matrix engine. Without
+this last comparison it is not possible to say whether free-space hardware provides
+any advantage at all, and the Amdahl ceiling of Table~\ref{tab:amdahl} bounds
+whatever it finds.
+
+\paragraph{Platform.} All mechanisms here have radio-frequency analogues, and
+multilayer diffractive networks with programmable physical nonlinearity have been
+demonstrated at these frequencies \citep{nonlinear2025}. An RF testbed is the
+lower-cost validation route and the only one on which the apparatus of
+Fig.~\ref{fig:generator} can be fabricated directly. A decode-geometry rig ---
+$128$ tiles, a few square metres, one query against $8192$ cached keys --- is
+buildable in a way the prefill geometry is not, and is the natural target.
+
+%=======================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Attention can be decomposed into physical primitives and each priced separately.
+The encoding must be an isometry, which makes interference compute embedding
+inner products exactly and makes propagation harmless; under a finite aperture
+the optimal isometry is the eigenbasis of the propagate-and-truncate operator,
+for which the residual error is diagonal and invertible. Scores then follow from
+a single square-law detection, which contracts the embedding index spatially and
+sorts token pairs spectrally in one operation. The frequency plan that makes this
+work is not the natural one --- a real photocurrent folds $\pm\Omega$ onto one
+channel, and the parity construction collides --- but the repair is available and
+costs a factor of two in span.
+
+The mechanism is sound. The cost of \emph{scaling} it is a scaling law rather than
+a prohibition, and its hypotheses matter as much as its form. If the encoder is a
+fixed structure whose phase follows a path length, and if several pairs share a
+tile by beat frequency, then keeping the non-calibratable cross-frequency error
+below $\epsilon$ caps the comb span, the beat spacing and hence the readout time,
+and combined with the tiling this gives
+$D\cdot T \gtrsim C_{\text{geom}}P\sqrt{d_k}/(\epsilon f_c)$ --- tile geometry
+cancelling, constant set by the carrier. Detectors and time become interchangeable
+at a fixed rate and cannot both be bought.
+
+Within that class the law separates the regimes rather than condemning both. In
+prefill $P = N^2/2$, the product is $0.6$ tile-seconds, and the one-shot geometry
+is unaffordable in one factor or the other at every operating point --- reinforced
+independently by a $10^2$--$10^3$\,m$^2$ footprint and $-78$\,dB fan-out. In
+decode $P = N$, the product is four thousand times smaller and none of those three
+costs binds. What dispersion penalises is the parallelism, not the algorithm.
+
+Two constructions leave the class, and they bound the result more sharply than any
+of its consequences. One pair per tile on a shared carrier has no comb, no Fourier
+condition and no cross-frequency error at all, escaping the law by paying $D = P$
+detectors. More consequentially, the coefficient bank the architecture already
+needs can store a predistorted vector, and a fixed per-frequency correction
+$C(f)$ with $A(f)C(f) \approx M_0$ removes the dispersion for under one percent of
+a decode step's arithmetic. Its residual cost is conditioning and noise
+amplification, not phase --- a milder and quite different constraint. Whether that
+residual is small is the measurement on which the law's practical force depends,
+and we would rather it be made than assumed.
+
+What survives all of this is the held-state argument, which never depended on
+dispersion. For the cache to be modulator-resident with zero external read, every
+cached number must occupy its own analogue cell: digital replay in decode is
+break-even at $1.4\times$ the electronic read, and an oscillator bank trades that
+traffic for three orders of magnitude of arithmetic. Pair-resolved decode is
+therefore an in-memory machine whose cell count \emph{is} the key--value cache,
+$N(d_k + d_v) = 1.57\times10^6$ per head group. The reassociation that escapes the
+ordering obstruction lands on an algorithm needing $d_kd_v = 8192$ cells:
+$192\times$ fewer, and a held-state ratio rather than a detector-count ratio,
+which is what the motivating argument asked for.
+
+Two things the framework does not supply. The field itself --- for which
+repeatability, not accuracy, is the binding requirement. And a cost law for field
+synthesis as a function of wavelength, without which the $1/f_c$ scaling of
+\eqref{eq:dtbound} describes only one side of the carrier trade and cannot locate a
+crossover. Supplying the second would turn a scaling law about one architecture
+class into a statement about where in the spectrum this kind of computing belongs.
+
+%=======================================================================
+\section*{Acknowledgements}
+\TODO{funding, facilities, discussions}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}
