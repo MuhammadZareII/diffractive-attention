@@ -1,0 +1,70 @@
+{
+ "experiment": "T5b_optical_chi3",
+ "status": "ran",
+ "kind": "analytical -- material nonlinearity budget, no data or simulation",
+ "question": "can a MATERIAL chi(3) deliver enough nonlinear phase shift at 28 GHz for the cubic term to be readable",
+ "relation": {
+  "phi_NL": "(2*pi/lambda) * n2 * (P/A) * L",
+  "cubic_to_linear_amplitude": "b/a = phi_NL",
+  "threshold": "phi_NL >= 10^(-(D+6.02)/20) for a converter of SNR D dB; 6.3e-6 rad at 16 bits",
+  "threshold_imported_from": "T5, not re-derived"
+ },
+ "geometry": {
+  "lambda_m": 0.010714285714285714,
+  "aperture_m": 0.17142857142857143,
+  "area_full_aperture_m2": 0.02938775510204082,
+  "area_diffraction_limited_m2": 0.00011479591836734695,
+  "source": "STANDARDS.md"
+ },
+ "n2_anchors_optical_band": {
+  "fused silica": 2.7e-20,
+  "high-index glass": 1e-18,
+  "chalcogenide": 1e-17,
+  "semiconductor near-resonance": 1e-15,
+  "optimistic engineered": 1e-13
+ },
+ "phi_required": {
+  "12-bit": 9.977000638225546e-05,
+  "16-bit": 6.223002851691601e-06
+ },
+ "n_feasible_16bit": 18,
+ "n_total": 200,
+ "power_required_at_best_anchor_W": 12.181753347068758,
+ "headline": "some combinations reach the threshold",
+ "consequence": "The field-preserving branch cannot be supplied by a bulk Kerr nonlinearity at these power levels. If cascading is required, the mechanism must be something other than bulk chi(3) -- a resonant or engineered metasurface, a varactor-loaded structure (which is electronic again, and returns to T5's IIP3 analysis), or pulsed operation with a duty cycle the architecture has not considered. This does not affect T5's electronic route, which remains comfortably feasible.",
+ "assumed_vs_measured": {
+  "measured_in_this_project": [
+   "28 GHz carrier, 10.714 mm wavelength, 171.4 mm aperture, 10 dBm transmit power (STANDARDS.md, Electronics Chain)"
+  ],
+  "NOT_available_and_not_invented": [
+   "chi(3) or n2 of ANY candidate medium at 28 GHz",
+   "damage threshold, insertion loss and dispersion of that medium"
+  ],
+  "anchors_are_optical_band": "the n2 values swept are optical-band figures for known materials, used as order-of-magnitude anchors. Away from a resonance, millimetre-wave nonlinear coefficients are generally SMALLER, so these are optimistic upper bounds and the negative conclusion is conservative."
+ },
+ "caveats": [
+  "a single-pass Kerr phase shift is the simplest possible model. Resonant enhancement, slow-light structures or a high-Q cavity could raise the effective nonlinearity by orders of magnitude, and none of those is modelled here.",
+  "the threshold is inherited from T5's contrast-and-dynamic-range argument; relaxing the parity requirement lowers it, but only logarithmically -- a 20 dB relaxation buys one decade of phi_NL."
+ ],
+ "budget_s": 1800,
+ "config_fingerprint": "e66ead229087",
+ "provenance": {
+  "backend": {
+   "device": "cpu",
+   "dtype": "float64",
+   "active": false
+  },
+  "git_commit": "bcc7f14ba1fe09444816c94f5f64b33d4a46406a",
+  "git_dirty": true,
+  "source_sha256": "25c69052083134cf124a315a402679387c0200590b77a1fdd7be2f16564adeea",
+  "python": "3.14.3",
+  "numpy_version": "2.4.3",
+  "scipy_version": "1.17.1",
+  "pandas_version": "3.0.1",
+  "platform": "Windows-11-10.0.26200-SP0"
+ },
+ "files": {
+  "data.csv": "C:\\Users\\zareii\\Desktop\\ongoing\\Currently Under Study\\Internship\\diffractive-attention\\results\\codesign\\T5b_optical_chi3\\data.csv"
+ },
+ "n_rows": 200
+}

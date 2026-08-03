@@ -1,0 +1,69 @@
+{
+ "experiment": "T2b_learning_curve",
+ "status": "ran",
+ "question": "is the pooled affine baseline's advantage over vec(H) a small-data overfitting effect or a structural one",
+ "method": "nested subsamples of the training split; validation and test held fixed; ridge path, splits and metric imported from T2 rather than reimplemented",
+ "read_the_gap_not_the_levels": "every variant improves with n; the question is whether VNME_full - VNME_querypool trends to zero",
+ "trend": {
+  "T1": {
+   "gap_by_n": {
+    "1000": 0.08318370399858671,
+    "2000": 0.05111778714205322,
+    "4000": 0.030031342447807682,
+    "7082": 0.01815638401265845
+   },
+   "gap_first": 0.08318370399858671,
+   "gap_last": 0.01815638401265845,
+   "fraction_closed": 0.7817314793656347,
+   "verdict": "closing -- N9 needs qualifying"
+  },
+  "T3": {
+   "gap_by_n": {
+    "1000": 0.07710577251464547,
+    "2000": 0.052913444905527574,
+    "4000": 0.03602523618858976,
+    "7082": 0.024885883339904352
+   },
+   "gap_first": 0.07710577251464547,
+   "gap_last": 0.024885883339904352,
+   "fraction_closed": 0.6772500614635885,
+   "verdict": "closing -- N9 needs qualifying"
+  }
+ },
+ "sizes": [
+  1000,
+  2000,
+  4000,
+  7082
+ ],
+ "draws_per_size": 3,
+ "budget_s": 900,
+ "elapsed_s": 411.4690870000013,
+ "over_budget": false,
+ "stop_and_report": false,
+ "caveats": [
+  "subsamples are drawn from the same 7082-row training split, so the largest point is the full set and has no draw-to-draw variance. The curve cannot be extrapolated past n = 7082; it can only show the direction of travel.",
+  "layer 1 only. Layer 0 is a positive control.",
+  "the ridge grid is re-selected at every size, so the comparison is between well-regularised models at each n rather than between one fixed penalty applied to different sample counts."
+ ],
+ "config_fingerprint": "8beaaa0a3591",
+ "provenance": {
+  "backend": {
+   "device": "cpu",
+   "dtype": "float64",
+   "active": false
+  },
+  "git_commit": "bcc7f14ba1fe09444816c94f5f64b33d4a46406a",
+  "git_dirty": true,
+  "source_sha256": "25c69052083134cf124a315a402679387c0200590b77a1fdd7be2f16564adeea",
+  "python": "3.14.3",
+  "numpy_version": "2.4.3",
+  "scipy_version": "1.17.1",
+  "pandas_version": "3.0.1",
+  "platform": "Windows-11-10.0.26200-SP0"
+ },
+ "files": {
+  "data.csv": "C:\\Users\\zareii\\Desktop\\ongoing\\Currently Under Study\\Internship\\diffractive-attention\\results\\codesign\\T2b_learning_curve\\data.csv"
+ },
+ "n_rows": 60
+}

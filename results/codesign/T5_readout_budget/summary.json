@@ -1,0 +1,106 @@
+{
+ "experiment": "T5_readout_budget",
+ "status": "ran",
+ "kind": "analytical -- RF intermodulation budget, no data or simulation",
+ "physical_basis": {
+  "origin_of_third_order": "intermodulation in an electronic nonlinearity (detector diode or amplifier near compression), NOT a bulk optical Kerr medium. Figure of merit is IIP3.",
+  "relation": "P_IM3 = 3*P_in - 2*IIP3 (dBm); IM3 relative level = 2*(P_in - IIP3) dBc",
+  "amplitude_ratio": "b/a = 10^((P_in - IIP3)/10)",
+  "compression_bound": "P_1dB ~ IIP3 - 9.6 dB; above it the cubic model is invalid",
+  "sfdr": "SFDR = (2/3)(IIP3 - MDS)",
+  "reference_still_required": "square-law detection yields only even powers, so a reference field is still needed to rescue the odd order as 2Re[r* L3]. The reference argument is unchanged; only the parameterisation of the cubic magnitude changes.",
+  "isolation_from_the_linear_beat": "2Re[r* L1X] scales with r exactly as the wanted term does, so amplitude cannot separate them -- separation is by frequency, which makes this dependent on T4's carrier plan."
+ },
+ "architectural_consequence": "A diode or amplifier nonlinearity acts AFTER detection, placing the cubic term in the 'detected' branch of section 7.2. It forfeits the cascading advantage the field-preserving chi(3) medium was introduced to provide. The compensating upside is that no exotic element need be fabricated: the detector diode already generates IM3, so the open question becomes whether the EXISTING chain's IM3 is usable -- a characterisation measurement on hardware that exists, not a materials search.",
+ "sweep_axes": {
+  "IIP3_dBm": [
+   -10.0,
+   0.0,
+   10.0,
+   20.0,
+   30.0
+  ],
+  "P_in_dBm": [
+   -40.0,
+   -30.0,
+   -20.0,
+   -10.0,
+   0.0
+  ],
+  "NF_dB": [
+   3.0,
+   5.0,
+   10.0
+  ],
+  "BW_Hz": [
+   100000.0,
+   1000000.0,
+   10000000.0
+  ],
+  "adc_bits": [
+   12,
+   14,
+   16
+  ]
+ },
+ "criteria": {
+  "snr_margin_dB": 10.0,
+  "contrast": 1.0,
+  "feasible": "SNR_IM3 >= margin AND dynamic range within the converter AND not in compression"
+ },
+ "measured_reference_chain": {
+  "NF_dB": 5.0,
+  "B_Hz": 1000000.0,
+  "adc_bits": 16,
+  "P_TX_dBm": 10.0,
+  "source": "Indoor Experiment/experiments/Electronics Chain Experiment/mcu_head_results.json::rx_cfg",
+  "measured_chain_snr_dB": 101.86
+ },
+ "n_feasible": 339,
+ "n_total": 675,
+ "blocked_by": {
+  "IM3 below noise floor": 255,
+  "compression -- cubic model invalid": 81
+ },
+ "assumed_vs_measured": {
+  "measured_in_this_project": [
+   "receiver chain NF 5 dB, B 1 MHz, ADC 12/16-bit, chain SNR 101.9 dB, P_TX 10 dBm (Electronics Chain Experiment)",
+   "engine geometry 28 GHz, 32x32, 171.4 mm aperture, intensity detection (STANDARDS.md)"
+  ],
+  "swept_because_unknown": [
+   "IIP3 of whichever element supplies the third order -- no value for the intended part exists in this project",
+   "drive power at that element"
+  ],
+  "not_modelled": [
+   "frequency dependence of IIP3 at 28 GHz",
+   "the multi-carrier case: IIP3 is a two-tone convention, and T simultaneous carriers raise the intermodulation count sharply (this is T4's inventory)",
+   "conversion loss and impedance match of the nonlinear element"
+  ]
+ },
+ "caveats": [
+  "IIP3 is a small-signal two-tone figure. Near compression it is not predictive, which is precisely the region where the IM3 product is largest -- hence the compression flag rather than extrapolation into it.",
+  "the chain SNR of 101.9 dB was measured for a localisation task and is used here as available dynamic range. An identification, not a measurement of this readout.",
+  "T4 has not run, so collision-free placement of the third-order beat is assumed, not established."
+ ],
+ "budget_s": 1800,
+ "config_fingerprint": "2542707af8ce",
+ "provenance": {
+  "backend": {
+   "device": "cpu",
+   "dtype": "float64",
+   "active": false
+  },
+  "git_commit": "bcc7f14ba1fe09444816c94f5f64b33d4a46406a",
+  "git_dirty": true,
+  "source_sha256": "25c69052083134cf124a315a402679387c0200590b77a1fdd7be2f16564adeea",
+  "python": "3.14.3",
+  "numpy_version": "2.4.3",
+  "scipy_version": "1.17.1",
+  "pandas_version": "3.0.1",
+  "platform": "Windows-11-10.0.26200-SP0"
+ },
+ "files": {
+  "data.csv": "C:\\Users\\zareii\\Desktop\\ongoing\\Currently Under Study\\Internship\\diffractive-attention\\results\\codesign\\T5_readout_budget\\data.csv"
+ },
+ "n_rows": 675
+}

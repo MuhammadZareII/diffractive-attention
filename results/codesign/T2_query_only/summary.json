@@ -1,0 +1,121 @@
+{
+ "experiment": "T2_query_only",
+ "status": "ran",
+ "question": "how much of the affine baseline's accuracy is contextual work, as opposed to query-local or positional",
+ "preregistration": {
+  "recorded": "before any variant was fitted",
+  "primary_quantity": "test VNME of S1-query relative to S1-full",
+  "if_query_alone_is_close_to_full": {
+   "threshold": "S1-query within ~10% of S1-full's R^2, i.e. R^2 >~ 0.90",
+   "consequence": "Most of what the affine base explains is not contextual. The ladder's higher-order rungs would then be competing over a residual that is largely query-local, and section 3 of the proposal must be reworded: the S4-S3 gap could not be described as a statement about contextual mixing. It would remain a valid statement about approximating the head's output."
+  },
+  "if_query_alone_is_far_below_full": {
+   "consequence": "The affine base genuinely uses context, and the ladder's framing stands as written."
+  },
+  "if_shuffled_is_close_to_full": {
+   "consequence": "The 4096-feature base is exploiting capacity and marginal statistics rather than the true context-target pairing. This would be a stronger warning than a high S1-query, because it would mean the baseline is partly fitting noise that the higher-order rungs also have access to."
+  },
+  "if_position_alone_is_high": {
+   "consequence": "The teacher's output is substantially predictable from sequence length alone, which would make every VNME in the study harder to interpret and would require a length-matched control."
+  },
+  "not_a_test_of": "whether the cubic term is needed. T2 constrains the interpretation of the affine baseline only."
+ },
+ "known_answer_check": {
+  "expected": 0.067193,
+  "measured": 0.06719253769615391,
+  "rel_dev": 6.88023821073331e-06,
+  "verdict": "PASS",
+  "detail": "S1-full on layer 1 / T1 reproduces L5's S1 to 0.00% (need <2%). This checks the design matrix, masking, splits and ridge path against the existing harness before any new variant is believed."
+ },
+ "headline": {
+  "L0_T1": {
+   "full_r2": 0.8313599602328501,
+   "query_r2": 0.0,
+   "querypool_r2": 0.8684786752680898,
+   "shuffled_r2": -0.0004696541315130087,
+   "position_r2": 0.1950590881609291,
+   "query_frac_of_full_r2": 0.0,
+   "contextual_gain_over_query": 0.8313599602328501,
+   "contextual_gain_over_shuffled": 0.8318296143643631,
+   "is_positive_control": true
+  },
+  "L0_T3": {
+   "full_r2": 0.8215666659103759,
+   "query_r2": 0.0,
+   "querypool_r2": 0.8694120382214545,
+   "shuffled_r2": -0.0005905727690806994,
+   "position_r2": 0.026231264906655727,
+   "query_frac_of_full_r2": 0.0,
+   "contextual_gain_over_query": 0.8215666659103759,
+   "contextual_gain_over_shuffled": 0.8221572386794566,
+   "is_positive_control": true
+  },
+  "L1_T1": {
+   "full_r2": 0.932807462303846,
+   "query_r2": 0.8272696696071202,
+   "querypool_r2": 0.9509638463165045,
+   "shuffled_r2": 0.5985556792010298,
+   "position_r2": 0.040391231301242114,
+   "query_frac_of_full_r2": 0.8868600467281117,
+   "contextual_gain_over_query": 0.10553779269672581,
+   "contextual_gain_over_shuffled": 0.3342517831028162,
+   "is_positive_control": false
+  },
+  "L1_T3": {
+   "full_r2": 0.912392305606589,
+   "query_r2": 0.8804832981433608,
+   "querypool_r2": 0.9372781889464934,
+   "shuffled_r2": 0.7185409486310124,
+   "position_r2": 0.011458093602232489,
+   "query_frac_of_full_r2": 0.9650270971520151,
+   "contextual_gain_over_query": 0.03190900746322822,
+   "contextual_gain_over_shuffled": 0.19385135697557665,
+   "is_positive_control": false
+  }
+ },
+ "budget_s": 900,
+ "elapsed_s": 303.9811265999997,
+ "over_budget": false,
+ "stop_and_report": false,
+ "ridge_grid": [
+  0.0001,
+  0.000316,
+  0.001,
+  0.00316,
+  0.01,
+  0.0316,
+  0.1,
+  0.316,
+  1.0,
+  3.16,
+  10.0,
+  31.6,
+  100.0
+ ],
+ "ridge_floor_when_pinned": 1e-16,
+ "caveats": [
+  "layer 0 is a POSITIVE CONTROL, not a result: the hidden state is embedding+position then LayerNorm, so it lies on a finite set and is trivially predictable. Read layer 1 only.",
+  "S1-shuffled shares S1-full's 4096 features; the comparison isolates real context from capacity, which S1-query cannot.",
+  "one seed for the shuffle permutation; no confidence interval."
+ ],
+ "config_fingerprint": "d2efcf05d448",
+ "provenance": {
+  "backend": {
+   "device": "cpu",
+   "dtype": "float64",
+   "active": false
+  },
+  "git_commit": "bcc7f14ba1fe09444816c94f5f64b33d4a46406a",
+  "git_dirty": true,
+  "source_sha256": "25c69052083134cf124a315a402679387c0200590b77a1fdd7be2f16564adeea",
+  "python": "3.14.3",
+  "numpy_version": "2.4.3",
+  "scipy_version": "1.17.1",
+  "pandas_version": "3.0.1",
+  "platform": "Windows-11-10.0.26200-SP0"
+ },
+ "files": {
+  "data.csv": "C:\\Users\\zareii\\Desktop\\ongoing\\Currently Under Study\\Internship\\diffractive-attention\\results\\codesign\\T2_query_only\\data.csv"
+ },
+ "n_rows": 20
+}

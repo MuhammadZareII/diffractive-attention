@@ -1,0 +1,64 @@
+{
+ "experiment": "T3_compression",
+ "status": "ran",
+ "question": "what accuracy costs as the input is compressed to K dimensions",
+ "preregistration": {
+  "recorded": "before any K was fitted",
+  "deliverable": "accuracy vs K, paired with the plane count implied by N_i = K",
+  "if_flat_from_K32": "N_i = 32 is defensible and Eq. (3) gives ~8 planes instead of ~32",
+  "if_still_climbing_at_K128": "compression is not free; the plane count cannot be reduced on this evidence, and the aperture-sizing argument of section 2.4 loses its cheapest route",
+  "relationship_to_T1": "T1 measured occupancy and found the states barely compressible by variance. T3 measures the accuracy cost. They can disagree, and if they do it is T3 that prices the hardware."
+ },
+ "known_answer_checks": {
+  "amortised_solver": {
+   "rel_dev_W": 0.0,
+   "rel_dev_c": 0.0,
+   "verdict": "PASS",
+   "tol": 1e-08
+  },
+  "reproduces_L5_S2_K64": {
+   "expected": 0.057797,
+   "measured": 0.058562340950756034,
+   "rel_dev": 0.013241880214475366,
+   "verdict": "PASS"
+  }
+ },
+ "K_failed": {
+  "128": "MemoryError: Memory error in scipy.linalg.solve."
+ },
+ "plane_count_relation": "K >= 2*N_i*N_o/1024 with N_o = 128, N_i = K",
+ "affine_baselines_used_for_fractions": {
+  "S1_full_vecH": 0.067193,
+  "S1_querypool": 0.049036,
+  "note": "both denominators reported; see PROPOSAL_NOTES N9 -- the 256-feature pooled affine model beats the 4096-feature one, so the conventional 'fraction of affine residual' is measured against an inflated denominator"
+ },
+ "budget_s": 1200,
+ "elapsed_s": 248.10052050000013,
+ "over_budget": false,
+ "stop_and_report": false,
+ "caveats": [
+  "S2's PCA is unsupervised: it keeps high-variance directions, not high-predictive ones. A low-variance direction that predicts well is unreachable by this rung, so S2 is a LOWER bound on what a K-dimensional bottleneck could achieve, not an upper one.",
+  "N_i = K in Eq. (3) equates the PCA dimension with the optical input width. That is the intended reading of the relation but it is an identification, not a measurement.",
+  "layer 1, head 0, one seed. No confidence interval."
+ ],
+ "config_fingerprint": "c47feb2c8654",
+ "provenance": {
+  "backend": {
+   "device": "cpu",
+   "dtype": "float64",
+   "active": false
+  },
+  "git_commit": "bcc7f14ba1fe09444816c94f5f64b33d4a46406a",
+  "git_dirty": true,
+  "source_sha256": "25c69052083134cf124a315a402679387c0200590b77a1fdd7be2f16564adeea",
+  "python": "3.14.3",
+  "numpy_version": "2.4.3",
+  "scipy_version": "1.17.1",
+  "pandas_version": "3.0.1",
+  "platform": "Windows-11-10.0.26200-SP0"
+ },
+ "files": {
+  "data.csv": "C:\\Users\\zareii\\Desktop\\ongoing\\Currently Under Study\\Internship\\diffractive-attention\\results\\codesign\\T3_compression\\data.csv"
+ },
+ "n_rows": 10
+}

@@ -1,0 +1,171 @@
+{
+ "experiment": "T4_carriers",
+ "status": "ran",
+ "kind": "analytical -- combinatorial frequency plan, no data",
+ "question": "what the frequency plan costs and whether it collides",
+ "carrier_Hz": 28000000000.0,
+ "chromatic_reference": {
+  "frac_bw": 0.03,
+  "offdiag_dB": -4.26,
+  "criterion_dB": -30.0,
+  "source": "v3_results/X2_cross_frequency"
+ },
+ "bandwidth_budget_Hz": 840000000.0,
+ "per_T": [
+  {
+   "T": 8,
+   "construction": "greedy",
+   "span_units": 44,
+   "carriers": [
+    0,
+    1,
+    3,
+    7,
+    12,
+    20,
+    30,
+    44
+   ],
+   "f_unit_Hz": 19090909.09090909,
+   "total_bandwidth_Hz": 840000000.0,
+   "fractional_bandwidth": 0.03,
+   "T_int_s": 5.238095238095238e-08,
+   "n_distinct_pairs": 28,
+   "products_required_full_pairwise": 64,
+   "products_required_pooled": 8,
+   "third_order_n_combinations": 512,
+   "third_order_n_distinct_frequencies": 116,
+   "third_order_n_landing_on_a_carrier": 120,
+   "third_order_n_self_paired_b_eq_c": 64,
+   "third_order_max_collisions_at_one_frequency": 15
+  },
+  {
+   "T": 16,
+   "construction": "greedy",
+   "span_units": 251,
+   "carriers": [
+    0,
+    1,
+    3,
+    7,
+    12,
+    20,
+    30,
+    44,
+    65,
+    80,
+    96,
+    122,
+    147,
+    181,
+    203,
+    251
+   ],
+   "f_unit_Hz": 3346613.545816733,
+   "total_bandwidth_Hz": 840000000.0,
+   "fractional_bandwidth": 0.03,
+   "T_int_s": 2.988095238095238e-07,
+   "n_distinct_pairs": 120,
+   "products_required_full_pairwise": 256,
+   "products_required_pooled": 16,
+   "third_order_n_combinations": 4096,
+   "third_order_n_distinct_frequencies": 629,
+   "third_order_n_landing_on_a_carrier": 496,
+   "third_order_n_self_paired_b_eq_c": 256,
+   "third_order_max_collisions_at_one_frequency": 31
+  },
+  {
+   "T": 32,
+   "construction": "greedy",
+   "span_units": 1522,
+   "carriers": [
+    0,
+    1,
+    3,
+    7,
+    12,
+    20,
+    30,
+    44,
+    "..."
+   ],
+   "f_unit_Hz": 551905.3876478318,
+   "total_bandwidth_Hz": 840000000.0,
+   "fractional_bandwidth": 0.03,
+   "T_int_s": 1.8119047619047618e-06,
+   "n_distinct_pairs": 496,
+   "products_required_full_pairwise": 1024,
+   "products_required_pooled": 32,
+   "third_order_n_combinations": 32768,
+   "third_order_n_distinct_frequencies": 3774,
+   "third_order_n_landing_on_a_carrier": 2016,
+   "third_order_n_self_paired_b_eq_c": 1024,
+   "third_order_max_collisions_at_one_frequency": 63
+  },
+  {
+   "T": 64,
+   "construction": "erdos-turan",
+   "span_units": 8458,
+   "carriers": [
+    0,
+    135,
+    272,
+    411,
+    552,
+    695,
+    840,
+    987,
+    "..."
+   ],
+   "f_unit_Hz": 99314.25868999763,
+   "total_bandwidth_Hz": 840000000.0,
+   "fractional_bandwidth": 0.03,
+   "T_int_s": 1.0069047619047619e-05,
+   "n_distinct_pairs": 2016,
+   "products_required_full_pairwise": 4096,
+   "products_required_pooled": 64,
+   "third_order_n_combinations": 262144,
+   "third_order_n_distinct_frequencies": 20389,
+   "third_order_n_landing_on_a_carrier": 8128,
+   "third_order_n_self_paired_b_eq_c": 4096,
+   "third_order_max_collisions_at_one_frequency": 127
+  }
+ ],
+ "headline": {
+  "quadratic_products_resolve": "yes -- a Sidon set makes all T(T-1)/2 pairwise differences distinct by construction, so the pairwise quadratic products f_q - f_j are individually recoverable. This is the part the frequency plan solves.",
+  "cubic_product_does_not": "the attention cubic term is (h_q A h_j)(B h_j), with token j appearing twice, so it lands at f_q - f_j + f_j = f_q for every j. That is a carrier frequency, and the first-order term sits there too. Frequency cannot separate them, and T5 showed amplitude cannot either since both scale as |r|.",
+  "the_upside": "the degeneracy performs the sum over j for free: all j contribute coherently at f_q, so no summation network is needed for the context sum."
+ },
+ "collision_policy": {
+  "pairwise_quadratic": "no collisions by construction; the Sidon property is exactly the requirement that pair differences be distinct",
+  "cubic_on_carrier": "unavoidable. Three options, none free: (a) separate by ORDER rather than frequency, sweeping the drive amplitude and fitting the polynomial in drive level, which costs measurement time proportional to the number of orders resolved; (b) inject q, k and v on distinct carriers so the product lands at f_q - f_k + f_v, which the proposal currently forbids since only token fields are injected; (c) accept the linear term as a known additive offset and subtract it from a separate linear-only calibration pass.",
+  "recommended": "option (a) or (c). Option (b) moves prompt-dependent computation into the electronics and would undermine the offloading argument of section B.3."
+ },
+ "chromatic_interaction": "the whole plan is placed inside 3% fractional bandwidth, where measured off-diagonal mode mixing is -4.26 dB against a -30 dB criterion. Widening the span eases nothing here, because the binding constraint is a degeneracy rather than crowding; narrowing it lengthens integration as 1/f_unit.",
+ "caveats": [
+  "the Sidon construction guarantees distinct pairwise differences as integers; mapping to physical frequencies assumes the unit spacing is resolvable, which is what T_int >= 1/f_unit encodes.",
+  "the third-order inventory counts combinations, not amplitudes. Products with b != c are generally weaker than the b == c terms but are not enumerated by strength here.",
+  "phase noise, carrier stability and filter shape are not modelled; T_int is a resolution floor, not a system integration time."
+ ],
+ "budget_s": 1800,
+ "config_fingerprint": "c6d84e737184",
+ "provenance": {
+  "backend": {
+   "device": "cpu",
+   "dtype": "float64",
+   "active": false
+  },
+  "git_commit": "bcc7f14ba1fe09444816c94f5f64b33d4a46406a",
+  "git_dirty": true,
+  "source_sha256": "25c69052083134cf124a315a402679387c0200590b77a1fdd7be2f16564adeea",
+  "python": "3.14.3",
+  "numpy_version": "2.4.3",
+  "scipy_version": "1.17.1",
+  "pandas_version": "3.0.1",
+  "platform": "Windows-11-10.0.26200-SP0"
+ },
+ "files": {
+  "data.csv": "C:\\Users\\zareii\\Desktop\\ongoing\\Currently Under Study\\Internship\\diffractive-attention\\results\\codesign\\T4_carriers\\data.csv"
+ },
+ "n_rows": 4
+}

@@ -1,0 +1,5 @@
+T,construction,span_units,carriers,f_unit_Hz,total_bandwidth_Hz,fractional_bandwidth,T_int_s,n_distinct_pairs,products_required_full_pairwise,products_required_pooled,third_order_n_combinations,third_order_n_distinct_frequencies,third_order_n_landing_on_a_carrier,third_order_n_self_paired_b_eq_c,third_order_max_collisions_at_one_frequency
+8,greedy,44,"[0, 1, 3, 7, 12, 20, 30, 44]",19090909.09090909,840000000.0,0.03,5.238095238095238e-08,28,64,8,512,116,120,64,15
+16,greedy,251,"[0, 1, 3, 7, 12, 20, 30, 44, 65, 80, 96, 122, 147, 181, 203, 251]",3346613.545816733,840000000.0,0.03,2.988095238095238e-07,120,256,16,4096,629,496,256,31
+32,greedy,1522,"[0, 1, 3, 7, 12, 20, 30, 44, '...']",551905.3876478318,840000000.0,0.03,1.8119047619047618e-06,496,1024,32,32768,3774,2016,1024,63
+64,erdos-turan,8458,"[0, 135, 272, 411, 552, 695, 840, 987, '...']",99314.25868999763,840000000.0,0.03,1.0069047619047619e-05,2016,4096,64,262144,20389,8128,4096,127
