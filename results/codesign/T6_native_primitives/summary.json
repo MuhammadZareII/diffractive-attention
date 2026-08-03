@@ -1,0 +1,26 @@
+{
+  "experiment": "T6_native_primitives",
+  "status": "ran",
+  "checkpoint": "google/bert_uncased_L-2_H-128_A-2",
+  "layer": 1,
+  "head": 0,
+  "rank_A": 64,
+  "rank_B": 64,
+  "exact_separable_rank": 4096,
+  "coefficient_energy_counts": {
+    "R_90": 784,
+    "R_95": 1199,
+    "R_99": 2593
+  },
+  "validation": {
+    "kronecker_frobenius_identity_relative_error": 4.279032812194203e-16,
+    "full_expansion_vs_cached_T1b_relative_error": 2.5390296383260693e-08,
+    "full_rank_output_relative_error": 5.536551288252737e-16,
+    "dual_grid_multiplicity_equals_T": true
+  },
+  "interpretation": {
+    "rank_curve": "optimal coefficient truncation under the theorem's flattening, evaluated on the bias-free unnormalised attention output",
+    "collision_curve": "exact integer-frequency count; amplitudes and overlap coefficients are not assumed",
+    "dual_grid": "requires Q role routing and a Q grid scaled beyond the K/V span; it exchanges collision purity for occupied bandwidth"
+  }
+}

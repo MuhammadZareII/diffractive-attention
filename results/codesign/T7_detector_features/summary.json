@@ -1,0 +1,28 @@
+{
+  "experiment": "T7_detector_features",
+  "status": "ran",
+  "source_operator": "C:\\Users\\zareii\\Desktop\\ongoing\\Currently Under Study\\Internship\\diffractive-attention\\results\\v3_results\\X3_memory_block\\AB_export.mat",
+  "target_operator": "C:\\Users\\zareii\\Desktop\\ongoing\\Currently Under Study\\Internship\\diffractive-attention\\results\\codesign\\T6_native_primitives\\target_score_r32.mat",
+  "r": 32,
+  "aperture_cells": 1024,
+  "headline_trained_10x10": {
+    "family": "trained",
+    "patches_per_side": 10,
+    "detector_count": 100,
+    "numerical_rank": 100,
+    "participation_ratio": 19.81149622584876,
+    "K90": 25,
+    "K95": 32,
+    "K99": 51,
+    "rank_above_minus30dB": 77,
+    "target_relative_error": 0.887757526859339,
+    "partition_error": 4.6197357093578343E-16,
+    "max_hermitian_error": 0
+  },
+  "validation": {
+    "max_hermitian_error": 0,
+    "max_partition_error": 1.6215018187562932E-15,
+    "nested_residual_monotone": true
+  },
+  "interpretation": "Each detector is retained as a separate quadratic feature. Effective dimension is measured from the reachable-form dictionary, while target_relative_error is the best real signed fit to the Hermitian part of the fixed-PCA BERT score operator."
+}
