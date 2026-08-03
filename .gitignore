@@ -30,3 +30,8 @@ results/v3_results/X1_mode_basis/raw.mat
 results/v3_results/X1_mode_basis/mode_basis.mat
 results/v3_results/X4_context_rank/x4_subspace.mat
 results/v3_results/_cache/
+
+# Stage -1 extracted-tensor cache. Regenerable from run_pilot.py --stage L3;
+# extraction is a local-tier job and the cache is what gets uploaded to Colab.
+results/stage_minus1/_cache/
+results/stage_minus1/*/checkpoint.jsonl

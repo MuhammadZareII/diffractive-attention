@@ -1,0 +1,203 @@
+{
+ "experiment": "stage_minus1_L1_smoke",
+ "status": "ran",
+ "purpose": "Plumbing check only. Rows are stamped status='smoke', use a cut-down ALS/ridge budget and 200 sentences, and must not be quoted as results.",
+ "extraction": {
+  "model": "bert-tiny",
+  "hf_id": "google/bert_uncased_L-2_H-128_A-2",
+  "layer": 1,
+  "head": 0,
+  "n_sentences": 200,
+  "max_len": 32,
+  "dtype": "float32",
+  "d_model": 128,
+  "d_head": 64,
+  "causal": false,
+  "query_position": "cls",
+  "head_has_bias": true,
+  "rank_A": 64,
+  "s4_exact_rank_for_T1": 4096,
+  "layer_input_definition": "hidden_states[l]",
+  "corpus": {
+   "n_requested": 200,
+   "n_kept": 200,
+   "n_dropped_exact_duplicate": 0,
+   "n_dropped_near_duplicate": 0,
+   "near_dup_threshold": 0.8,
+   "min_chars": 80
+  },
+  "reconstruction": {
+   "max_abs_attn_err": 2.6668317171241185e-07,
+   "tol": 1e-05,
+   "n_checked": 64,
+   "passed": true
+  },
+  "padding_fraction": 0.12078124999999995,
+  "mean_real_tokens": 28.135,
+  "is_positive_control": false
+ },
+ "config": {
+  "profile": {
+   "name": "smoke",
+   "models": [
+    "bert-tiny"
+   ],
+   "layers": [
+    1
+   ],
+   "heads": [
+    0
+   ],
+   "teachers": [
+    "T1"
+   ],
+   "students": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+   ],
+   "ranks": [
+    4,
+    16
+   ],
+   "seeds": [
+    0
+   ],
+   "n_sentences": 200,
+   "max_len": 32,
+   "param_matched_s3": false,
+   "controls": false,
+   "manifold_sweep": false,
+   "pca_k_grid": [
+    4,
+    8
+   ],
+   "comparison_students": [],
+   "total_budget_s": 120.0,
+   "stage_budgets_s": {
+    "L1": 120.0
+   },
+   "cache_dtype": "float32"
+  },
+  "fit": {
+   "als_max_sweeps": 12,
+   "als_tol": 1e-09,
+   "als_abs_floor": 1e-12,
+   "ridge_flat_tol": 1e-06,
+   "als_window": 50,
+   "als_window_tol": 0.001,
+   "als_n_restarts": 2,
+   "als_init_scale": 1.0,
+   "select_max_sweeps": 25,
+   "select_n_restarts": 1,
+   "ridge_coord_passes": 1,
+   "ridge_extend_rounds": 3,
+   "als_pca_restart0": false,
+   "ridge_grid": [
+    1e-06,
+    0.001,
+    1.0
+   ],
+   "ridge_reference_rank": 4,
+   "dense_max_unknowns": 8192,
+   "lsmr_atol": 1e-10,
+   "lsmr_btol": 1e-10,
+   "lsmr_maxiter": 100
+  },
+  "split_fractions": [
+   0.7,
+   0.15,
+   0.15
+  ],
+  "dataset": {
+   "repo_id": "Salesforce/wikitext",
+   "config": "wikitext-2-raw-v1",
+   "split": "train"
+  },
+  "s2_max_rank": 64
+ },
+ "guards": {
+  "identical_budget_per_rung": true,
+  "fit_config_shared_object": true,
+  "ridge_selected_on_validation": true,
+  "ridge_reference_rank": 4,
+  "ridge_grid": [
+   1e-06,
+   0.001,
+   1.0
+  ],
+  "students_see_H_only": true,
+  "mask_shared_teacher_and_student": true,
+  "s1_closed_form_vs_sgd": {
+   "status": "not_run",
+   "not_run_reason": "guard 3 lands in L4"
+  },
+  "parameter_matched_s3": {
+   "status": "not_run",
+   "not_run_reason": "guard 4 is a colab-tier arm"
+  },
+  "n_seeds": 1,
+  "seeds_ci": {
+   "status": "not_run",
+   "not_run_reason": "guard 5 needs >=5 seeds; smoke runs 1"
+  },
+  "controls": {
+   "status": "not_run",
+   "not_run_reason": "guard 6 is a colab-tier arm"
+  }
+ },
+ "headline_S4_minus_S3": {
+  "T1_R4": {
+   "s3_vnme_mean": 0.47410541227971503,
+   "s4_vnme_mean": 0.48015160211193847,
+   "gap_vnme": -0.006046189832223436,
+   "ratio_s3_over_s4": 0.9874077482911036,
+   "affine_vnme": 0.47468079226070103,
+   "s3_frac_of_affine_residual": 0.001212140854163768,
+   "s4_frac_of_affine_residual": -0.01152523957243412,
+   "trilinear_share_of_affine_residual": -0.012737380426597899,
+   "n_seeds": 1,
+   "welch": {
+    "status": "not_run",
+    "not_run_reason": "fewer than 2 seeds per arm"
+   }
+  },
+  "T1_R16": {
+   "s3_vnme_mean": 0.47184355715447446,
+   "s4_vnme_mean": 0.4693774395529811,
+   "gap_vnme": 0.002466117601493345,
+   "ratio_s3_over_s4": 1.0052540181817047,
+   "affine_vnme": 0.47468079226070103,
+   "s3_frac_of_affine_residual": 0.005977143277093755,
+   "s4_frac_of_affine_residual": 0.011172461144809187,
+   "trilinear_share_of_affine_residual": 0.005195317867715449,
+   "n_seeds": 1,
+   "welch": {
+    "status": "not_run",
+    "not_run_reason": "fewer than 2 seeds per arm"
+   }
+  }
+ },
+ "provenance": {
+  "backend": {
+   "device": "cpu",
+   "dtype": "float64",
+   "active": false
+  },
+  "git_commit": "bcc7f14ba1fe09444816c94f5f64b33d4a46406a",
+  "git_dirty": true,
+  "source_sha256": "3ee2af5c90e1ed7d529a68a32c10b671d5b0588488ff4937225dfa836ca14018",
+  "python": "3.14.3",
+  "numpy_version": "2.4.3",
+  "scipy_version": "1.17.1",
+  "pandas_version": "3.0.1",
+  "platform": "Windows-11-10.0.26200-SP0"
+ },
+ "files": {
+  "data.csv": "..\\..\\results\\stage_minus1\\L1_smoke\\data.csv",
+  "ridge_selection.csv": "..\\..\\results\\stage_minus1\\L1_smoke\\ridge_selection.csv"
+ },
+ "n_rows": 8
+}

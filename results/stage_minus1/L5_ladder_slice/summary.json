@@ -1,0 +1,115 @@
+{
+  "stage": "L5",
+  "status": "partial",
+  "note": "Colab session disconnected after 11 of 24 cells (4h48m). T1 arm only: S0,S1,S2x4,S3x3,S4 at R=4 and R=16. NOT RUN: S4 at R=64 (the pre-registered headline capacity), and the entire T3 (full softmax) arm. Summary derived from data_partial.csv; no fit repeated.",
+  "cells_completed": 11,
+  "cells_planned": 24,
+  "caveats": [
+    "single seed, single head (bert-tiny L1 H0) -- no confidence interval",
+    "T1 = linear attention only; T3 (full softmax) never ran",
+    "S3@R=64 and S4@R=16 both hit the 400-sweep cap and are NOT converged; their VNME are upper bounds, so gaps involving them are bounds too",
+    "no gap at R=64, so no measurement at the 1.56% capacity the starvation sweep pre-registered against"
+  ],
+  "headline_gap": {
+    "T1_R4": {
+      "s3_vnme_mean": 0.0615104008352947,
+      "s4_vnme_mean": 0.0536305815645294,
+      "gap_vnme": 0.007879819270765302,
+      "ratio_s3_over_s4": 1.1469277237145779,
+      "affine_vnme": 0.0671925189970303,
+      "s3_frac_of_affine_residual": 0.08456474391124891,
+      "s4_frac_of_affine_residual": 0.2018370145209215,
+      "trilinear_share_of_affine_residual": 0.11727227060967257,
+      "n_seeds": 1,
+      "welch": {
+        "status": "not_run",
+        "not_run_reason": "fewer than 2 seeds per arm"
+      }
+    },
+    "T1_R16": {
+      "s3_vnme_mean": 0.0522183601956562,
+      "s4_vnme_mean": 0.0299862997995403,
+      "gap_vnme": 0.0222320603961159,
+      "ratio_s3_over_s4": 1.741407260807041,
+      "affine_vnme": 0.0671925189970303,
+      "s3_frac_of_affine_residual": 0.22285455322840197,
+      "s4_frac_of_affine_residual": 0.553725619352571,
+      "trilinear_share_of_affine_residual": 0.33087106612416906,
+      "n_seeds": 1,
+      "welch": {
+        "status": "not_run",
+        "not_run_reason": "fewer than 2 seeds per arm"
+      }
+    }
+  },
+  "preregistration": {
+    "cases_A_to_F": {
+      "A": {
+        "condition": "Even a flexible high-capacity quadratic rung (S2) has large test error.",
+        "meaning": "The strict diffractive-plus-detector architecture cannot approximate that attention mapping well. No phase-mask optimisation can rescue it, because the digital quadratic fit is already an upper bound on the function class.",
+        "decision": "Stop. The exotic chi(3) element is not optional, it is the whole design."
+      },
+      "B": {
+        "condition": "Quadratic works, but only at very high rank / high K.",
+        "meaning": "Attention is approximately quadratic on this data distribution, but the required optical mode or detector count may be impractical.",
+        "decision": "The result becomes a scaling study: error vs quadratic rank vs optical DoF."
+      },
+      "C": {
+        "condition": "Low-rank quadratic works well.",
+        "meaning": "The trained head has a compact pairwise contextual surrogate. A diffractive network could approximate the transfer function without implementing attention internally.",
+        "decision": "Most interesting outcome. Proceed to hardware-constrained surrogates."
+      },
+      "D": {
+        "condition": "Works only for final logits or final decisions.",
+        "meaning": "The optical processor is not an attention-layer replacement, but may still serve as a terminal contextual readout or classification accelerator.",
+        "decision": "Re-scope to the terminal-readout application."
+      },
+      "E": {
+        "condition": "Works for the early layer but not the later layer.",
+        "meaning": "Suitable for front-end contextual processing and near-discrete token representations, not for replacing deep attention blocks.",
+        "decision": "Re-scope to early-layer acceleration. Note layer 0 is a positive control."
+      },
+      "F": {
+        "condition": "Training error low but test error high.",
+        "meaning": "The surrogate is memorising the finite dataset and does not represent a general attention-like mechanism.",
+        "decision": "Invalid result. Fix the split or reduce capacity before reporting anything."
+      }
+    },
+    "synthetic_expectations": {
+      "E1_S4_near_machine_precision": {
+        "claim": "S4 reaches near machine precision on a bias-free synthetic T1, once its rank reaches R = rank(A) * d_head.",
+        "why": "T1 is y = sum_j (h_q' A h_j) B h_j. Writing A = sum_p sigma_p alpha_p beta_p', this is exactly S4's trilinear form with r = (p, c'): U_q[r]=alpha_p, U_k[r]=beta_p, U_v[r]=B_c', W3[c,r]=sigma_p delta_cc'. Verified by explicit construction, not only by fitting.",
+        "threshold_vnme": 0.001,
+        "note_on_budget": "With 200 sweeps instead of 60 the same fit reaches ~1e-9. The threshold is set by the sweep budget, not by the function class.",
+        "if_it_fails": "The trilinear implementation or the masking is wrong. This is a harness bug, not a finding."
+      },
+      "E2_quadratic_rungs_equal_affine": {
+        "claim": "In the CENTERED arm the quadratic rungs equal the affine rung: S2 = S3 = S1 to within noise.",
+        "why": "This is an exact known answer, not a plateau. With i.i.d. Gaussian H and a bias-free head, T1 is a purely ODD function of H. Linear is odd like the teacher, so S1 captures what there is to capture; quadratics are EVEN and therefore orthogonal to the teacher under a symmetric measure, so they can add exactly nothing. The correct result is equality with S1, and testing for a loose 'plateau' band would pass a rung that is merely in the right neighbourhood.",
+        "rel_tol": 0.001,
+        "if_it_fails": "ABOVE S1: the higher rung is doing worse than a rung it contains, which is impossible for a nested model that is honestly regularised -- suspect the ridge. BELOW S1: a leak, most likely the students seeing q/k/v instead of H.",
+        "caveat": "Under parity this now passes by REGULARISATION -- both quadratic blocks pinned at the rail -- rather than by fitting. Correct under a symmetric measure, but weaker evidence than the seven-figure agreement suggests. The shifted arm is where E2 becomes a real test."
+      },
+      "E3_pca_quadratic_recovers_representable": {
+        "claim": "On a quadratic target over MANIFOLD states (H = G R, so vec(H) has a k*L-dimensional support), the PCA-quadratic recovers it once K >= k*L, and does not before.",
+        "why": "S2 is a closed-form ridge on quadratic monomials of a top-K PCA projection. This is the known-answer check that the projection, not the solver, is what limits it. Manifold states are required for the check to be well posed at all: on the isotropic states the rest of L2 uses, X's covariance is nearly flat (top six singular values within 2%), so the 'top-K principal subspace' is not identifiable -- two randomized SVDs of the same matrix return subspaces overlapping by 0.02. With H = G R the unused directions have exactly zero variance, so the support is unambiguous and 'K >= the true dimension' means something.",
+        "threshold_vnme": 1e-10,
+        "two_sided": "Recovery below the true dimension would mean the target was not actually rank-limited, so the check requires failure there too.",
+        "if_it_fails": "The PCA projection or the monomial construction is wrong."
+      },
+      "E4_rank_threshold_is_sharp": {
+        "claim": "S4's error falls sharply at R = rank(A) * d_head and not before, so the rank requirement is a real property of the function class.",
+        "why": "This is the quantity section 10 calls the measure of optical complexity: the number of separable optical feature interactions required.",
+        "if_it_fails": "The rank accounting in students.s4_exact_rank is wrong."
+      }
+    },
+    "standing_caveats": {
+      "s4_exact_rank_on_real_heads": "S4 represents T1 exactly only at R = rank(A) * d_head, which is ~4096 for a real d_head = 64 head -- far above the R <= 256 of the sweep. On real data the S4-S3 gap therefore measures what the trilinear term buys AT A GIVEN OPTICAL MODE COUNT, not what the trilinear function class can ultimately do.",
+      "nested_ladder_deviates_from_sections_16_17": "Sections 16 and 17 give pure forms with no affine base, because they describe a strict machine with no reference field. The ladder here is nested on a shared affine base, justified by section 1.6 (a coherent reference field puts constant and linear terms into the detector output for free).",
+      "s2_pca_not_nested_with_s2_als": "The PCA-quadratic and the rank-R ALS quadratic are not nested and neither strictly dominates: PCA keeps high-variance directions, not high-predictive ones. Both are recorded; the honest upper bound is the better of the two.",
+      "layer_0_is_a_positive_control": "At layer 0 the hidden state is embedding+position(+segment) then LayerNorm, so at a fixed position h_j lives on a finite set of size |V| and h.h is exactly linear in a one-hot code. Success there is guaranteed by construction and says nothing about the manifold hypothesis.",
+      "t1b_is_a_diagnostic": "T1b zeroes the head's biases to isolate the pure cubic. It is no longer a real trained head and is never a headline result."
+    },
+    "source": "d2nn_attention_math_and_experiment.md sections 10, 16, 17, 22, 24; STAGE_MINUS1_BRIEF.md Parts 2-5"
+  }
+}

@@ -1,0 +1,638 @@
+{
+ "run": "L2 synthetic (colab)",
+ "stage": "L2:shifted",
+ "cells_done": 28,
+ "cells_total": 28,
+ "elapsed_s": 958.8,
+ "elapsed": "0h15m58s",
+ "eta_s": null,
+ "eta": "unknown",
+ "seconds_per_cell": 34.2,
+ "health": "ok",
+ "health_reasons": [],
+ "flag_counts": {
+  "cap": 7,
+  "rail": 12,
+  "worse_than_mean": 0,
+  "nan": 0
+ },
+ "notes": [],
+ "recent_cells": [
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 24,
+   "vnme": 2.9434935159716046e-07,
+   "r2": 0.9999997056506484,
+   "cosine": 0.999999634255477,
+   "ridge": "aff=1e+06;quad=100;tri=0.0001",
+   "sweeps": 322,
+   "seconds": 175.5216555000079,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S0",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 0,
+   "vnme": 1.0,
+   "r2": 0.0,
+   "cosine": 0.7994465090653867,
+   "ridge": "",
+   "sweeps": 0,
+   "seconds": 0.000724199999240227,
+   "flags": []
+  },
+  {
+   "student": "S1",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 0,
+   "vnme": 0.3091321483526236,
+   "r2": 0.6908678516473764,
+   "cosine": 0.8098151703027603,
+   "ridge": "aff=0.01",
+   "sweeps": 0,
+   "seconds": 0.020956399996066466,
+   "flags": []
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 8,
+   "vnme": 0.3079851037525952,
+   "r2": 0.6920148962474049,
+   "cosine": 0.8089551457865853,
+   "ridge": "aff=0.01;quad_pca=0.01",
+   "sweeps": 0,
+   "seconds": 0.05035800000769086,
+   "flags": []
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 16,
+   "vnme": 0.30188862503233604,
+   "r2": 0.698111374967664,
+   "cosine": 0.8121419268748298,
+   "ridge": "aff=0.01;quad_pca=1",
+   "sweeps": 0,
+   "seconds": 0.2757908000057796,
+   "flags": []
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 32,
+   "vnme": 0.2768727826895782,
+   "r2": 0.7231272173104217,
+   "cosine": 0.8295875268293954,
+   "ridge": "aff=0.01;quad_pca=1",
+   "sweeps": 0,
+   "seconds": 0.15893510000023525,
+   "flags": []
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 64,
+   "vnme": 0.2525370029893798,
+   "r2": 0.7474629970106201,
+   "cosine": 0.8392890321356422,
+   "ridge": "aff=0.01;quad_pca=1",
+   "sweeps": 0,
+   "seconds": 0.9228509999957168,
+   "flags": []
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 4,
+   "vnme": 0.14503143085482878,
+   "r2": 0.8549685691451712,
+   "cosine": 0.8769922335722867,
+   "ridge": "aff=0.01;quad=0.0001",
+   "sweeps": 184,
+   "seconds": 8.552734500000952,
+   "flags": []
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 8,
+   "vnme": 0.12374103611126316,
+   "r2": 0.8762589638887368,
+   "cosine": 0.8887222384428054,
+   "ridge": "aff=0.01;quad=1e-08",
+   "sweeps": 262,
+   "seconds": 27.892142099997727,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 16,
+   "vnme": 0.13924990655063663,
+   "r2": 0.8607500934493634,
+   "cosine": 0.8712901720427478,
+   "ridge": "aff=0.01;quad=0.0001",
+   "sweeps": 400,
+   "seconds": 62.32516459999897,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 24,
+   "vnme": 0.13695522242140673,
+   "r2": 0.8630447775785932,
+   "cosine": 0.8775202305555684,
+   "ridge": "aff=1e+06;quad=0.0001",
+   "sweeps": 400,
+   "seconds": 97.91242790000979,
+   "flags": [
+    "cap",
+    "rail"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 4,
+   "vnme": 0.04386935008718876,
+   "r2": 0.9561306499128113,
+   "cosine": 0.9401315654202305,
+   "ridge": "aff=1e-08;quad=0.0001;tri=0.0001",
+   "sweeps": 400,
+   "seconds": 46.62736369999766,
+   "flags": [
+    "cap",
+    "rail"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 8,
+   "vnme": 0.015711033198658266,
+   "r2": 0.9842889668013417,
+   "cosine": 0.973982292970857,
+   "ridge": "aff=0.0001;quad=0.0001;tri=0.0001",
+   "sweeps": 400,
+   "seconds": 86.35826090000046,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 16,
+   "vnme": 0.003433834145327781,
+   "r2": 0.9965661658546722,
+   "cosine": 0.9962345264539905,
+   "ridge": "aff=100;quad=0.0001;tri=0.0001",
+   "sweeps": 400,
+   "seconds": 181.09894850000273,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 24,
+   "vnme": 0.005328907159708222,
+   "r2": 0.9946710928402918,
+   "cosine": 0.9921856323099056,
+   "ridge": "aff=100;quad=0.0001;tri=0.0001",
+   "sweeps": 400,
+   "seconds": 243.78088219999336,
+   "flags": [
+    "cap"
+   ]
+  }
+ ],
+ "all_cells": [
+  {
+   "student": "S0",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 0,
+   "vnme": 1.0,
+   "r2": 0.0,
+   "cosine": 0.02555473072295599,
+   "ridge": "",
+   "sweeps": 0,
+   "seconds": 0.00042100000428035855,
+   "flags": []
+  },
+  {
+   "student": "S1",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 0,
+   "vnme": 0.9085015775288948,
+   "r2": 0.09149842247110518,
+   "cosine": 0.24055951895694097,
+   "ridge": "aff=1",
+   "sweeps": 0,
+   "seconds": 0.026280399993993342,
+   "flags": []
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 8,
+   "vnme": 0.9085015774156237,
+   "r2": 0.09149842258437635,
+   "cosine": 0.2405595092276989,
+   "ridge": "aff=1;quad_pca=1e+06",
+   "sweeps": 0,
+   "seconds": 0.045596299998578615,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 16,
+   "vnme": 0.9085015847308825,
+   "r2": 0.0914984152691175,
+   "cosine": 0.2405595064291647,
+   "ridge": "aff=1;quad_pca=1e+06",
+   "sweeps": 0,
+   "seconds": 0.11702170000353362,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 32,
+   "vnme": 0.9085015892739312,
+   "r2": 0.09149841072606879,
+   "cosine": 0.2405595175892329,
+   "ridge": "aff=1;quad_pca=1e+06",
+   "sweeps": 0,
+   "seconds": 2.0047110000014072,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 64,
+   "vnme": 0.9085016391473862,
+   "r2": 0.09149836085261376,
+   "cosine": 0.24055933986184422,
+   "ridge": "aff=1;quad_pca=1e+06",
+   "sweeps": 0,
+   "seconds": 2.783018899994204,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 4,
+   "vnme": 0.9085015704206616,
+   "r2": 0.0914984295793384,
+   "cosine": 0.24055952570147757,
+   "ridge": "aff=1;quad=1e+06",
+   "sweeps": 27,
+   "seconds": 4.186772599990945,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 8,
+   "vnme": 0.9085015592245496,
+   "r2": 0.09149844077545044,
+   "cosine": 0.2405595263597285,
+   "ridge": "aff=1;quad=1e+06",
+   "sweeps": 12,
+   "seconds": 7.99118610000005,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 16,
+   "vnme": 0.908501551429388,
+   "r2": 0.09149844857061196,
+   "cosine": 0.24055954702900315,
+   "ridge": "aff=1;quad=1e+06",
+   "sweeps": 47,
+   "seconds": 34.45116769999731,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 24,
+   "vnme": 0.9085015447555477,
+   "r2": 0.09149845524445233,
+   "cosine": 0.24055956217993932,
+   "ridge": "aff=1;quad=1e+06",
+   "sweeps": 27,
+   "seconds": 13.13296510001237,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 4,
+   "vnme": 0.5073055614662102,
+   "r2": 0.4926944385337898,
+   "cosine": 0.5463124744612345,
+   "ridge": "aff=100;quad=100;tri=0.01",
+   "sweeps": 98,
+   "seconds": 33.202763599998434,
+   "flags": []
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 8,
+   "vnme": 0.2719958577065703,
+   "r2": 0.7280041422934297,
+   "cosine": 0.7282881652181612,
+   "ridge": "aff=100;quad=1;tri=0.01",
+   "sweeps": 272,
+   "seconds": 52.46895160000713,
+   "flags": []
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 16,
+   "vnme": 3.3161261940836845e-08,
+   "r2": 0.999999966838738,
+   "cosine": 0.9999999807926162,
+   "ridge": "aff=1;quad=100;tri=0.0001",
+   "sweeps": 400,
+   "seconds": 181.5550998000108,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "centered",
+   "complexity": 24,
+   "vnme": 2.9434935159716046e-07,
+   "r2": 0.9999997056506484,
+   "cosine": 0.999999634255477,
+   "ridge": "aff=1e+06;quad=100;tri=0.0001",
+   "sweeps": 322,
+   "seconds": 175.5216555000079,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S0",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 0,
+   "vnme": 1.0,
+   "r2": 0.0,
+   "cosine": 0.7994465090653867,
+   "ridge": "",
+   "sweeps": 0,
+   "seconds": 0.000724199999240227,
+   "flags": []
+  },
+  {
+   "student": "S1",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 0,
+   "vnme": 0.3091321483526236,
+   "r2": 0.6908678516473764,
+   "cosine": 0.8098151703027603,
+   "ridge": "aff=0.01",
+   "sweeps": 0,
+   "seconds": 0.020956399996066466,
+   "flags": []
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 8,
+   "vnme": 0.3079851037525952,
+   "r2": 0.6920148962474049,
+   "cosine": 0.8089551457865853,
+   "ridge": "aff=0.01;quad_pca=0.01",
+   "sweeps": 0,
+   "seconds": 0.05035800000769086,
+   "flags": []
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 16,
+   "vnme": 0.30188862503233604,
+   "r2": 0.698111374967664,
+   "cosine": 0.8121419268748298,
+   "ridge": "aff=0.01;quad_pca=1",
+   "sweeps": 0,
+   "seconds": 0.2757908000057796,
+   "flags": []
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 32,
+   "vnme": 0.2768727826895782,
+   "r2": 0.7231272173104217,
+   "cosine": 0.8295875268293954,
+   "ridge": "aff=0.01;quad_pca=1",
+   "sweeps": 0,
+   "seconds": 0.15893510000023525,
+   "flags": []
+  },
+  {
+   "student": "S2",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 64,
+   "vnme": 0.2525370029893798,
+   "r2": 0.7474629970106201,
+   "cosine": 0.8392890321356422,
+   "ridge": "aff=0.01;quad_pca=1",
+   "sweeps": 0,
+   "seconds": 0.9228509999957168,
+   "flags": []
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 4,
+   "vnme": 0.14503143085482878,
+   "r2": 0.8549685691451712,
+   "cosine": 0.8769922335722867,
+   "ridge": "aff=0.01;quad=0.0001",
+   "sweeps": 184,
+   "seconds": 8.552734500000952,
+   "flags": []
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 8,
+   "vnme": 0.12374103611126316,
+   "r2": 0.8762589638887368,
+   "cosine": 0.8887222384428054,
+   "ridge": "aff=0.01;quad=1e-08",
+   "sweeps": 262,
+   "seconds": 27.892142099997727,
+   "flags": [
+    "rail"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 16,
+   "vnme": 0.13924990655063663,
+   "r2": 0.8607500934493634,
+   "cosine": 0.8712901720427478,
+   "ridge": "aff=0.01;quad=0.0001",
+   "sweeps": 400,
+   "seconds": 62.32516459999897,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 24,
+   "vnme": 0.13695522242140673,
+   "r2": 0.8630447775785932,
+   "cosine": 0.8775202305555684,
+   "ridge": "aff=1e+06;quad=0.0001",
+   "sweeps": 400,
+   "seconds": 97.91242790000979,
+   "flags": [
+    "cap",
+    "rail"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 4,
+   "vnme": 0.04386935008718876,
+   "r2": 0.9561306499128113,
+   "cosine": 0.9401315654202305,
+   "ridge": "aff=1e-08;quad=0.0001;tri=0.0001",
+   "sweeps": 400,
+   "seconds": 46.62736369999766,
+   "flags": [
+    "cap",
+    "rail"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 8,
+   "vnme": 0.015711033198658266,
+   "r2": 0.9842889668013417,
+   "cosine": 0.973982292970857,
+   "ridge": "aff=0.0001;quad=0.0001;tri=0.0001",
+   "sweeps": 400,
+   "seconds": 86.35826090000046,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 16,
+   "vnme": 0.003433834145327781,
+   "r2": 0.9965661658546722,
+   "cosine": 0.9962345264539905,
+   "ridge": "aff=100;quad=0.0001;tri=0.0001",
+   "sweeps": 400,
+   "seconds": 181.09894850000273,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 24,
+   "vnme": 0.005328907159708222,
+   "r2": 0.9946710928402918,
+   "cosine": 0.9921856323099056,
+   "ridge": "aff=100;quad=0.0001;tri=0.0001",
+   "sweeps": 400,
+   "seconds": 243.78088219999336,
+   "flags": [
+    "cap"
+   ]
+  }
+ ],
+ "updated_at": "2026-08-02 18:51:38"
+}

@@ -1,0 +1,175 @@
+{
+ "experiment": "stage_minus1_L3_extraction",
+ "status": "ran",
+ "purpose": "Extraction and teacher verification only -- nothing is fitted. Writes the .npz cache every later grid reads.",
+ "layers": {
+  "0": {
+   "model": "bert-tiny",
+   "hf_id": "google/bert_uncased_L-2_H-128_A-2",
+   "layer": 0,
+   "head": 0,
+   "n_sentences": 10000,
+   "max_len": 32,
+   "dtype": "float32",
+   "d_model": 128,
+   "d_head": 64,
+   "causal": false,
+   "query_position": "cls",
+   "head_has_bias": true,
+   "rank_A": 64,
+   "s4_exact_rank_for_T1": 4096,
+   "layer_input_definition": "hidden_states[l]",
+   "corpus": {
+    "n_requested": 10000,
+    "n_kept": 10000,
+    "n_dropped_exact_duplicate": 8,
+    "n_dropped_near_duplicate": 10,
+    "near_dup_threshold": 0.8,
+    "min_chars": 80
+   },
+   "reconstruction": {
+    "max_abs_attn_err": 1.0931560431859388e-07,
+    "tol": 1e-05,
+    "n_checked": 64,
+    "passed": true
+   },
+   "padding_fraction": 0.10814999999999997,
+   "mean_real_tokens": 28.5392,
+   "is_positive_control": true
+  },
+  "1": {
+   "model": "bert-tiny",
+   "hf_id": "google/bert_uncased_L-2_H-128_A-2",
+   "layer": 1,
+   "head": 0,
+   "n_sentences": 10000,
+   "max_len": 32,
+   "dtype": "float32",
+   "d_model": 128,
+   "d_head": 64,
+   "causal": false,
+   "query_position": "cls",
+   "head_has_bias": true,
+   "rank_A": 64,
+   "s4_exact_rank_for_T1": 4096,
+   "layer_input_definition": "hidden_states[l]",
+   "corpus": {
+    "n_requested": 10000,
+    "n_kept": 10000,
+    "n_dropped_exact_duplicate": 8,
+    "n_dropped_near_duplicate": 10,
+    "near_dup_threshold": 0.8,
+    "min_chars": 80
+   },
+   "reconstruction": {
+    "max_abs_attn_err": 2.6668317171241185e-07,
+    "tol": 1e-05,
+    "n_checked": 64,
+    "passed": true
+   },
+   "padding_fraction": 0.10814999999999997,
+   "mean_real_tokens": 28.5392,
+   "is_positive_control": false
+  }
+ },
+ "layer_0_is_a_positive_control": "At layer 0 the hidden state is embedding+position(+segment) then LayerNorm, so at a fixed position h_j lives on a finite set of size |V| and h.h is exactly linear in a one-hot code. Success there is guaranteed by construction and says nothing about the manifold hypothesis.",
+ "config": {
+  "profile": "local",
+  "model": "bert-tiny",
+  "n_sentences": 10000,
+  "max_len": 32,
+  "cache_dtype": "float32"
+ },
+ "preregistration": {
+  "cases_A_to_F": {
+   "A": {
+    "condition": "Even a flexible high-capacity quadratic rung (S2) has large test error.",
+    "meaning": "The strict diffractive-plus-detector architecture cannot approximate that attention mapping well. No phase-mask optimisation can rescue it, because the digital quadratic fit is already an upper bound on the function class.",
+    "decision": "Stop. The exotic chi(3) element is not optional, it is the whole design."
+   },
+   "B": {
+    "condition": "Quadratic works, but only at very high rank / high K.",
+    "meaning": "Attention is approximately quadratic on this data distribution, but the required optical mode or detector count may be impractical.",
+    "decision": "The result becomes a scaling study: error vs quadratic rank vs optical DoF."
+   },
+   "C": {
+    "condition": "Low-rank quadratic works well.",
+    "meaning": "The trained head has a compact pairwise contextual surrogate. A diffractive network could approximate the transfer function without implementing attention internally.",
+    "decision": "Most interesting outcome. Proceed to hardware-constrained surrogates."
+   },
+   "D": {
+    "condition": "Works only for final logits or final decisions.",
+    "meaning": "The optical processor is not an attention-layer replacement, but may still serve as a terminal contextual readout or classification accelerator.",
+    "decision": "Re-scope to the terminal-readout application."
+   },
+   "E": {
+    "condition": "Works for the early layer but not the later layer.",
+    "meaning": "Suitable for front-end contextual processing and near-discrete token representations, not for replacing deep attention blocks.",
+    "decision": "Re-scope to early-layer acceleration. Note layer 0 is a positive control."
+   },
+   "F": {
+    "condition": "Training error low but test error high.",
+    "meaning": "The surrogate is memorising the finite dataset and does not represent a general attention-like mechanism.",
+    "decision": "Invalid result. Fix the split or reduce capacity before reporting anything."
+   }
+  },
+  "synthetic_expectations": {
+   "E1_S4_near_machine_precision": {
+    "claim": "S4 reaches near machine precision on a bias-free synthetic T1, once its rank reaches R = rank(A) * d_head.",
+    "why": "T1 is y = sum_j (h_q' A h_j) B h_j. Writing A = sum_p sigma_p alpha_p beta_p', this is exactly S4's trilinear form with r = (p, c'): U_q[r]=alpha_p, U_k[r]=beta_p, U_v[r]=B_c', W3[c,r]=sigma_p delta_cc'. Verified by explicit construction, not only by fitting.",
+    "threshold_vnme": 0.001,
+    "note_on_budget": "With 200 sweeps instead of 60 the same fit reaches ~1e-9. The threshold is set by the sweep budget, not by the function class.",
+    "if_it_fails": "The trilinear implementation or the masking is wrong. This is a harness bug, not a finding."
+   },
+   "E2_quadratic_rungs_plateau": {
+    "claim": "S2 and S3 plateau at roughly the affine rung's error on a Gaussian-input cubic teacher -- VNME near 1 -- and do not improve with complexity.",
+    "why": "Sharper than 'above zero', and it is a parity argument. With i.i.d. Gaussian H, teacher T1 is a pure ODD (cubic) function of H, while every quadratic-plus-constant function is EVEN. Odd and even polynomials are orthogonal under a Gaussian measure, so the best quadratic approximation to this teacher is exactly its mean: VNME = 1. The only headroom below 1 is the linear part, which is odd -- which is why S1 sits slightly under 1 and the quadratic rungs cannot beat it. This makes the synthetic case a *two-sided* check, not just a floor.",
+    "threshold_vnme_floor": 0.5,
+    "expected_near": 1.0,
+    "threshold_vnme_ceiling": 1.1,
+    "if_it_fails": "Below the floor: a leak -- most likely the students are seeing q/k/v instead of H. Above the ceiling: the fit is diverging, usually too little regularisation at high capacity."
+   },
+   "E3_pca_quadratic_recovers_representable": {
+    "claim": "On a quadratic target over MANIFOLD states (H = G R, so vec(H) has a k*L-dimensional support), the PCA-quadratic recovers it once K >= k*L, and does not before.",
+    "why": "S2 is a closed-form ridge on quadratic monomials of a top-K PCA projection. This is the known-answer check that the projection, not the solver, is what limits it. Manifold states are required for the check to be well posed at all: on the isotropic states the rest of L2 uses, X's covariance is nearly flat (top six singular values within 2%), so the 'top-K principal subspace' is not identifiable -- two randomized SVDs of the same matrix return subspaces overlapping by 0.02. With H = G R the unused directions have exactly zero variance, so the support is unambiguous and 'K >= the true dimension' means something.",
+    "threshold_vnme": 1e-10,
+    "two_sided": "Recovery below the true dimension would mean the target was not actually rank-limited, so the check requires failure there too.",
+    "if_it_fails": "The PCA projection or the monomial construction is wrong."
+   },
+   "E4_rank_threshold_is_sharp": {
+    "claim": "S4's error falls sharply at R = rank(A) * d_head and not before, so the rank requirement is a real property of the function class.",
+    "why": "This is the quantity section 10 calls the measure of optical complexity: the number of separable optical feature interactions required.",
+    "if_it_fails": "The rank accounting in students.s4_exact_rank is wrong."
+   }
+  },
+  "standing_caveats": {
+   "s4_exact_rank_on_real_heads": "S4 represents T1 exactly only at R = rank(A) * d_head, which is ~4096 for a real d_head = 64 head -- far above the R <= 256 of the sweep. On real data the S4-S3 gap therefore measures what the trilinear term buys AT A GIVEN OPTICAL MODE COUNT, not what the trilinear function class can ultimately do.",
+   "nested_ladder_deviates_from_sections_16_17": "Sections 16 and 17 give pure forms with no affine base, because they describe a strict machine with no reference field. The ladder here is nested on a shared affine base, justified by section 1.6 (a coherent reference field puts constant and linear terms into the detector output for free).",
+   "s2_pca_not_nested_with_s2_als": "The PCA-quadratic and the rank-R ALS quadratic are not nested and neither strictly dominates: PCA keeps high-variance directions, not high-predictive ones. Both are recorded; the honest upper bound is the better of the two.",
+   "layer_0_is_a_positive_control": "At layer 0 the hidden state is embedding+position(+segment) then LayerNorm, so at a fixed position h_j lives on a finite set of size |V| and h.h is exactly linear in a one-hot code. Success there is guaranteed by construction and says nothing about the manifold hypothesis.",
+   "t1b_is_a_diagnostic": "T1b zeroes the head's biases to isolate the pure cubic. It is no longer a real trained head and is never a headline result."
+  },
+  "source": "d2nn_attention_math_and_experiment.md sections 10, 16, 17, 22, 24; STAGE_MINUS1_BRIEF.md Parts 2-5"
+ },
+ "guards": {
+  "teacher_verified_against_model_attentions": true,
+  "students_see_H_only": true,
+  "mask_shared_teacher_and_student": true,
+  "split_by_sentence_before_tokenisation": true,
+  "near_duplicates_filtered_before_splitting": true
+ },
+ "provenance": {
+  "git_commit": "bcc7f14ba1fe09444816c94f5f64b33d4a46406a",
+  "git_dirty": true,
+  "source_sha256": "be27429cb5db4fec201be8308b625ffc1b29105bfa54b7842f0a098cbe9f1b57",
+  "python": "3.14.3",
+  "numpy_version": "2.4.3",
+  "scipy_version": "1.17.1",
+  "pandas_version": "3.0.1",
+  "platform": "Windows-11-10.0.26200-SP0"
+ },
+ "files": {
+  "data.csv": "..\\..\\results\\stage_minus1\\L3_extraction\\data.csv"
+ },
+ "n_rows": 8
+}

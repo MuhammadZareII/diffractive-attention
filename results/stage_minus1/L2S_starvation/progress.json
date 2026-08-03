@@ -1,0 +1,195 @@
+{
+ "run": "L2S starvation sweep",
+ "stage": "L2S",
+ "cells_done": 14,
+ "cells_total": 14,
+ "elapsed_s": 1714.1,
+ "elapsed": "0h28m34s",
+ "eta_s": null,
+ "eta": "unknown",
+ "seconds_per_cell": 122.4,
+ "health": "warn",
+ "health_reasons": [
+  "cap: 12/14 cells (86%) -- shapes may be artefacts, see RESULTS.md"
+ ],
+ "flag_counts": {
+  "cap": 12,
+  "rail": 6,
+  "worse_than_mean": 0,
+  "nan": 0
+ },
+ "notes": [],
+ "recent_cells": [
+  {
+   "student": "S0",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 0,
+   "vnme": 1.0,
+   "sweeps": 0,
+   "seconds": 0.00043400000140536577,
+   "flags": []
+  },
+  {
+   "student": "S1",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 0,
+   "vnme": 0.3068175250948004,
+   "sweeps": 0,
+   "seconds": 0.011360600008629262,
+   "flags": []
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 1,
+   "vnme": 0.225785698782289,
+   "sweeps": 400,
+   "seconds": 13.789318399998592,
+   "flags": [
+    "cap",
+    "rail"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 2,
+   "vnme": 0.19734711075783967,
+   "sweeps": 400,
+   "seconds": 17.668719399996917,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 3,
+   "vnme": 0.15949165778036636,
+   "sweeps": 400,
+   "seconds": 19.38107439999294,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 6,
+   "vnme": 0.10967918400789035,
+   "sweeps": 400,
+   "seconds": 27.17621770000551,
+   "flags": [
+    "cap",
+    "rail"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 16,
+   "vnme": 0.08241362293466795,
+   "sweeps": 400,
+   "seconds": 61.61631439998746,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S3",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 32,
+   "vnme": 0.09479655138686066,
+   "sweeps": 400,
+   "seconds": 161.15537049999693,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 1,
+   "vnme": 0.18600836380230223,
+   "sweeps": 400,
+   "seconds": 25.655348999993294,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 2,
+   "vnme": 0.13307741724340902,
+   "sweeps": 400,
+   "seconds": 35.11236970000027,
+   "flags": [
+    "cap",
+    "rail"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 3,
+   "vnme": 0.10707189455326674,
+   "sweeps": 400,
+   "seconds": 41.47795099999348,
+   "flags": [
+    "cap"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 6,
+   "vnme": 0.05989687729521621,
+   "sweeps": 400,
+   "seconds": 69.88822189999337,
+   "flags": [
+    "cap",
+    "rail"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 16,
+   "vnme": 0.022970221583945162,
+   "sweeps": 400,
+   "seconds": 182.67882929999905,
+   "flags": [
+    "cap",
+    "rail"
+   ]
+  },
+  {
+   "student": "S4",
+   "teacher": "T1",
+   "arm": "shifted",
+   "complexity": 32,
+   "vnme": 0.008718045239156012,
+   "sweeps": 400,
+   "seconds": 481.5627746999962,
+   "flags": [
+    "cap",
+    "rail"
+   ]
+  }
+ ],
+ "updated_at": "2026-08-02 12:28:33"
+}

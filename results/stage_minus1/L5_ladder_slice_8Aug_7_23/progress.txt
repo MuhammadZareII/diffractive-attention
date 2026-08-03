@@ -1,0 +1,27 @@
+Stage -1 progress -- L5 ladder slice (local)
+updated 2026-08-02 17:29:01
+
+  stage        L5
+  cells        8/24  (33%)
+  elapsed      0h35m36s    eta 0h28m35s    (267.1s/cell)
+  health       OK
+
+  flags counted:
+    cap                 0  (0%)
+    rail                2  (25%)
+    worse_than_mean     0  (0%)
+    nan                 0  (0%)
+
+  all 8 completed cells:
+    arm       teach rung C         VNME        R2   sweeps  flags
+    main      T1    S0   0          1.0000e+00  0.00000      0  
+    main      T1    S1   0          6.7193e-02  0.93281      0  
+    main      T1    S2   8          6.5667e-02  0.93433      0  
+    main      T1    S2   16         6.3639e-02  0.93636      0  
+    main      T1    S2   32         6.1196e-02  0.93880      0  
+    main      T1    S2   64         5.7797e-02  0.94220      0  
+    main      T1    S3   4          6.1733e-02  0.93827     69  rail
+    main      T1    S3   16         5.2851e-02  0.94715    284  rail
+
+  This file is rewritten after every fit. Safe to read at
+  any time; safe to lose -- checkpoint.jsonl is the resume state.

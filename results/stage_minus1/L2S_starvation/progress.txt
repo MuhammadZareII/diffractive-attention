@@ -1,0 +1,33 @@
+Stage -1 progress -- L2S starvation sweep
+updated 2026-08-02 12:28:33
+
+  stage        L2S
+  cells        14/14  (100%)
+  elapsed      0h28m34s    eta unknown    (122.4s/cell)
+  health       WARN
+               - cap: 12/14 cells (86%) -- shapes may be artefacts, see RESULTS.md
+
+  flags counted:
+    cap                12  (86%)
+    rail                6  (43%)
+    worse_than_mean     0  (0%)
+    nan                 0  (0%)
+
+  recent cells:
+    shifted   T1   S0   C=0     VNME=1.0000e+00
+    shifted   T1   S1   C=0     VNME=3.0682e-01
+    shifted   T1   S3   C=1     VNME=2.2579e-01  [cap,rail]
+    shifted   T1   S3   C=2     VNME=1.9735e-01  [cap]
+    shifted   T1   S3   C=3     VNME=1.5949e-01  [cap]
+    shifted   T1   S3   C=6     VNME=1.0968e-01  [cap,rail]
+    shifted   T1   S3   C=16    VNME=8.2414e-02  [cap]
+    shifted   T1   S3   C=32    VNME=9.4797e-02  [cap]
+    shifted   T1   S4   C=1     VNME=1.8601e-01  [cap]
+    shifted   T1   S4   C=2     VNME=1.3308e-01  [cap,rail]
+    shifted   T1   S4   C=3     VNME=1.0707e-01  [cap]
+    shifted   T1   S4   C=6     VNME=5.9897e-02  [cap,rail]
+    shifted   T1   S4   C=16    VNME=2.2970e-02  [cap,rail]
+    shifted   T1   S4   C=32    VNME=8.7180e-03  [cap,rail]
+
+  This file is rewritten after every fit. Safe to read at
+  any time; safe to lose -- checkpoint.jsonl is the resume state.
